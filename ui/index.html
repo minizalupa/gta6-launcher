@@ -1674,7 +1674,10 @@ Click "Check for Updates" to check for a newer version.</div>
     return false;
   }
 
-  window.addEventListener("pywebviewready", async () => {
+  let _appInited = false;
+  async function initLauncher() {
+    if (_appInited || !window.pywebview || !window.pywebview.api) return;
+    _appInited = true;
     const s = await pywebview.api.get_state();
     renderState(s);
     // Всегда проверяем обновления при запуске (с 1 повтором при ошибке сети) + каждые 3 минуты
@@ -1683,7 +1686,10 @@ Click "Check for Updates" to check for a newer version.</div>
       setTimeout(() => runBackgroundUpdateCheck(true), 4000);
     }
     setInterval(() => runBackgroundUpdateCheck(false), 180000);
-  });
+  }
+  window.addEventListener("pywebviewready", initLauncher);
+  window.addEventListener("DOMContentLoaded", initLauncher);
+  initLauncher();
 </script>
 </body>
 </html>

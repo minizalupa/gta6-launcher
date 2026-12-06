@@ -1,5 +1,5 @@
 pub const APP_NAME: &str = "GTA VI Launcher";
-pub const APP_VERSION: &str = "1.0.11";
+pub const APP_VERSION: &str = "1.0.12";
 pub const DEFAULT_GITHUB_REPO: &str = "minizalupa/gta6-launcher";
 pub const RUNTIME_ASSET_NAME: &str = "LarpRuntime_NVIDIA.zip";
 
@@ -39,6 +39,7 @@ pub const IPC_BRIDGE_JS: &str = r#"
   });
 
   window.pywebview = { api };
+  window.__pywebviewReady = true;
 
   // Support dragging frameless window via .pywebview-drag-region
   window.addEventListener('DOMContentLoaded', () => {
@@ -47,7 +48,7 @@ pub const IPC_BRIDGE_JS: &str = r#"
         window.ipc.postMessage(JSON.stringify({ id: 0, method: '__drag_window', args: [] }));
       }
     });
-    window.dispatchEvent(new Event('pywebviewready'));
+    setTimeout(() => window.dispatchEvent(new Event('pywebviewready')), 0);
   });
 })();
 "#;

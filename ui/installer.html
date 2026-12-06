@@ -219,11 +219,17 @@
   </div>
 
 <script>
-  window.addEventListener("pywebviewready", async () => {
+  let _setupInited = false;
+  async function initSetup() {
+    if (_setupInited || !window.pywebview || !window.pywebview.api) return;
+    _setupInited = true;
     const d = await pywebview.api.get_defaults();
     document.getElementById("titleText").textContent = `${d.app_name} v${d.version}`;
     document.getElementById("installDir").value = d.install_dir;
-  });
+  }
+  window.addEventListener("pywebviewready", initSetup);
+  window.addEventListener("DOMContentLoaded", initSetup);
+  initSetup();
 
   async function browseDir() {
     const cur = document.getElementById("installDir").value;
