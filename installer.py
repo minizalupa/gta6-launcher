@@ -4,7 +4,9 @@
 регистрирует приложение в «Приложениях и возможностях» Windows (HKCU, без UAC).
 """
 
+import ctypes
 import os
+import shutil
 import subprocess
 import sys
 import threading
@@ -23,6 +25,15 @@ def resource_path(rel: str) -> Path:
     return base / rel
 
 
+def get_desktop_dir() -> Path:
+    """Возвращает реальную папку Рабочего стола Windows (учитывает OneDrive и локализацию)."""
+    buf = ctypes.create_unicode_buffer(260)
+    # CSIDL_DESKTOPDIRECTORY = 0x0010
+    if ctypes.windll.shell32.SHGetFolderPathW(None, 0x0010, None, 0, buf) == 0 and buf.value:
+        return Path(buf.value)
+    return Path(os.environ.get("USERPROFILE", Path.home())) / "Desktop"
+
+
 def default_install_dir() -> str:
     local_app = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
     return str(Path(local_app) / "GTA6-Launcher")
@@ -36,7 +47,7 @@ def create_shortcut(lnk_path: Path, target: Path, icon_path: Path, work_dir: Pat
         f"$s.TargetPath = '{str(target).replace(chr(39), chr(39)*2)}'; "
         f"$s.WorkingDirectory = '{str(work_dir).replace(chr(39), chr(39)*2)}'; "
         f"$s.IconLocation = '{str(icon_path).replace(chr(39), chr(39)*2)},0'; "
-        "$s.Description = 'GTA VI Launcher (Larp Edition)'; "
+        "$s.Description = 'GTA VI Launcher (NVIDIA Larp Edition)'; "
         "$s.Save()"
     )
     subprocess.run(
@@ -48,7 +59,9 @@ def create_shortcut(lnk_path: Path, target: Path, icon_path: Path, work_dir: Pat
 
 def register_uninstaller(install_dir: Path, exe_path: Path, icon_path: Path) -> None:
     uninst_bat = install_dir / "uninstall.bat"
-    desktop = Path(os.environ.get("USERPROFILE", Path.home())) / "Desktop" / "GTA VI Launcher.lnk"
+    desktop_dir = get_desktop_dir()
+    desktop_exe = desktop_dir / "GTA6Launcher.exe"
+    desktop_lnk = desktop_dir / "GTA VI Launcher.lnk"
     start_menu = (
         Path(os.environ.get("APPDATA", Path.home()))
         / "Microsoft"
@@ -61,7 +74,8 @@ def register_uninstaller(install_dir: Path, exe_path: Path, icon_path: Path) -> 
         "@echo off\r\n"
         "taskkill /f /im GTA6Launcher.exe >nul 2>&1\r\n"
         "timeout /t 1 /nobreak >nul\r\n"
-        f'del /f /q "{desktop}" >nul 2>&1\r\n'
+        f'del /f /q "{desktop_exe}" >nul 2>&1\r\n'
+        f'del /f /q "{desktop_lnk}" >nul 2>&1\r\n'
         f'del /f /q "{start_menu}" >nul 2>&1\r\n'
         r'reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\GTA6Launcher" /f >nul 2>&1'
         "\r\n"
@@ -152,10 +166,11 @@ class InstallerApi:
             icon_path = install_dir / "icon.ico"
             self._installed_exe = exe_path
 
-            self._emit("onInstallProgress", {"percent": 75, "text": "Создаю ярлыки Windows..."})
+            self._emit("onInstallProgress", {"percent": 75, "text": "Копирую GTA6Launcher.exe на Рабочий стол и создаю ярлык..."})
             if make_desktop:
-                desktop = Path(os.environ.get("USERPROFILE", Path.home())) / "Desktop" / "GTA VI Launcher.lnk"
-                create_shortcut(desktop, exe_path, icon_path, install_dir)
+                desktop_exe = get_desktop_dir() / "GTA6Launcher.exe"
+                desktop_exe.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(exe_path, desktop_exe)
             if make_start:
                 start_menu = (
                     Path(os.environ.get("APPDATA", Path.home()))

@@ -1,19 +1,40 @@
-# GTA VI Launcher (Larp Edition)
+# GTA VI Launcher — NVIDIA Larp Edition
 
-Кастомный лаунчер для запуска **Grand Theft Auto VI** через `larp` с оптимизацией под **GTX 1660 Super** (DXR 1.0), встроенным скрытым **Discord Rich Presence** и автообновлением через **GitHub Releases**.
+A lightweight desktop launcher UI for configuring and running **Larp** on NVIDIA GPUs (including GTX 16-series / DXR 1.0 cards), featuring quick graphics presets, silent Discord Rich Presence, a standalone Windows installer, and automatic updates via GitHub Releases.
 
-## Возможности
-- **Стиль GTA VI / Vice City:** фирменный закатный арт и неоновая иконка VI.
-- **Профили запуска:** Xbox Series S / Series X, пропуск интро (`-skipToIIS`).
-- **Оптимизация под GTX 1660 Super:** переключение `LARP_RT_NO_RAYQUERY` (без чёрных теней), сжатие bloom (`LARP_HIGHLIGHT_COMPRESS`), подъём теней (`LARP_SHADOW_LIFT`), безопасные настройки `settings.ini` (`[picture]`) и `options.ini`.
-- **Discord RPC:** работает скрыто в фоне без лишней строки под названием игры и автоматически закрывается при выходе из GTA 6.
-- **Автообновления:** проверка и установка свежих релизов напрямую из GitHub Releases.
+## Legal & Anti-Piracy Notice
 
-## Установка
-Скачай `GTA6Launcher_Setup.exe` из раздела [Releases](https://github.com/minizalupa/gta6-launcher/releases/latest) и запусти установщик.
+> **Important:** This repository contains **only** the open-source launcher interface, configuration helper, and installer scripts.
+>
+> - **We do NOT host, distribute, or link to any game files, copyrighted assets, or pirated builds.**
+> - Piracy harms developers and violates copyright law. We strictly respect the intellectual property of **Rockstar Games** and **Take-Two Interactive**.
+> - This project is an unofficial fan-made utility and is **not** affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or NVIDIA.
+> - Users must supply their own legally obtained files and runtime.
 
-## Как выпустить новую версию
+## Features
+
+- **Vice City–Inspired Interface:** Clean frameless WebView2 UI with quick profile switching (`Series S` / `Series X`) and intro skip (`-skipToIIS`).
+- **NVIDIA / GTX 1660 Super Preset:** Safe `[picture]` settings (`resolution`, `texture_detail`, `reflex`, `motion_blur`), `LARP_RT_NO_RAYQUERY` toggle for DXR 1.0 GPUs, and bloom/shadow tone controls.
+- **Silent Discord Rich Presence:** Runs invisibly in the background and exits automatically when the process closes.
+- **Standalone Installer:** Places `GTA6Launcher.exe` on your Desktop and Start Menu, with clean Windows uninstallation support.
+- **Auto-Updates:** Checks GitHub Releases and installs new versions automatically.
+
+## Installation
+
+1. Download **`GTA6Launcher_Setup.exe`** from [Releases](https://github.com/minizalupa/gta6-launcher/releases/latest).
+2. Run the installer — `GTA6Launcher.exe` will be placed on your Desktop and Start Menu.
+3. Open **Paths** inside the launcher to verify your local `larp.exe` and game executable directories.
+
+## Building from Source
+
+Requirements: Python 3.11+, `pywebview`, `pypresence`, `requests`, `pyinstaller`.
+
 ```powershell
-.\release.ps1 -Version "1.0.1" -Notes "Описание изменений"
+.\build_all.ps1
 ```
-Скрипт сам обновит `version.py`, пересоберёт `GTA6Launcher.exe` и `GTA6Launcher_Setup.exe`, сделает коммит/пуш и опубликует новый Release на GitHub.
+
+To publish a new release:
+
+```powershell
+.\release.ps1 -Version "1.0.2" -Notes "Release notes"
+```
