@@ -1,7 +1,16 @@
 pub const APP_NAME: &str = "GTA VI Launcher";
-pub const APP_VERSION: &str = "1.0.10";
+pub const APP_VERSION: &str = "1.0.11";
 pub const DEFAULT_GITHUB_REPO: &str = "minizalupa/gta6-launcher";
 pub const RUNTIME_ASSET_NAME: &str = "LarpRuntime_NVIDIA.zip";
+
+pub fn webview_data_dir() -> std::path::PathBuf {
+    let local = std::env::var("LOCALAPPDATA")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::env::temp_dir());
+    let dir = local.join("GTA6-Launcher").join("WebView2");
+    let _ = std::fs::create_dir_all(&dir);
+    dir
+}
 
 /// JS bridge that makes existing `pywebview.api.<method>(...args)` calls work seamlessly over wry IPC.
 pub const IPC_BRIDGE_JS: &str = r#"

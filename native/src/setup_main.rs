@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{APP_NAME, APP_VERSION, IPC_BRIDGE_JS};
+use common::{webview_data_dir, APP_NAME, APP_VERSION, IPC_BRIDGE_JS};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::fs::{self, File};
@@ -20,7 +20,7 @@ use tao::window::{Icon, WindowBuilder};
 use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 use wry::http::Response;
-use wry::WebViewBuilder;
+use wry::{WebContext, WebViewBuilder};
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
@@ -191,7 +191,9 @@ fn main() {
     let proxy_ipc = proxy.clone();
     let exe_ipc = Arc::clone(&installed_exe);
 
-    let webview = WebViewBuilder::new()
+    let mut web_context = WebContext::new(Some(webview_data_dir()));
+
+    let webview = WebViewBuilder::with_web_context(&mut web_context)
         .with_initialization_script(IPC_BRIDGE_JS)
         .with_custom_protocol("gta6".into(), |_webview_id, request| {
             let path = request.uri().path();

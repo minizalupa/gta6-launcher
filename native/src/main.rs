@@ -5,7 +5,7 @@ mod config;
 mod rpc;
 mod updater;
 
-use common::{APP_NAME, APP_VERSION, DEFAULT_GITHUB_REPO, IPC_BRIDGE_JS};
+use common::{webview_data_dir, APP_NAME, APP_VERSION, DEFAULT_GITHUB_REPO, IPC_BRIDGE_JS};
 use config::{detect_primary_gpu, load_config, save_config, sync_larp_files, validate_paths, GpuInfo, LauncherConfig};
 use rpc::DiscordRpcManager;
 use serde::Deserialize;
@@ -23,7 +23,7 @@ use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
 use tao::window::{Icon, WindowBuilder};
 use updater::{check_github_updates, download_and_launch_setup, download_larp_runtime, UpdateCheckResult};
 use wry::http::Response;
-use wry::WebViewBuilder;
+use wry::{WebContext, WebViewBuilder};
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
@@ -536,7 +536,9 @@ fn main() {
 
     let _ = DEFAULT_GITHUB_REPO;
 
-    let webview = WebViewBuilder::new()
+    let mut web_context = WebContext::new(Some(webview_data_dir()));
+
+    let webview = WebViewBuilder::with_web_context(&mut web_context)
         .with_initialization_script(IPC_BRIDGE_JS)
         .with_custom_protocol("gta6".into(), |_webview_id, request| {
             let path = request.uri().path();
@@ -563,6 +565,8 @@ fn main() {
     let main_window_id = window.id();
     let mut splash_holder: Option<(tao::window::Window, wry::WebView)> = None;
     let proxy_loop = proxy.clone();
+
+    let mut splash_ctx = WebContext::new(Some(webview_data_dir()));
 
     event_loop.run(move |event, elwt, control_flow| {
         *control_flow = ControlFlow::Wait;
@@ -617,7 +621,7 @@ fn main() {
                             sw.set_outer_position(tao::dpi::PhysicalPosition::new(cx, cy));
                         }
                         let px_close = proxy_loop.clone();
-                        if let Ok(swv) = WebViewBuilder::new()
+                        if let Ok(swv) = WebViewBuilder::with_web_context(&mut splash_ctx)
                             .with_custom_protocol("gta6splash".into(), |_id, req| {
                                 let (bytes, mime): (&[u8], &str) = match req.uri().path() {
                                     "/assets/hero.jpg" => (HERO_JPG, "image/jpeg"),
