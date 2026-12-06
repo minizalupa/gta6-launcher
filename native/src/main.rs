@@ -466,16 +466,13 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                     json!({ "ok": false, "error": "Close GTA VI before updating Larp Runtime." })
                 } else {
                     let cur_dir = state.cfg.lock().unwrap().larp_dir.trim().to_string();
-                    let cur_path = PathBuf::from(&cur_dir);
-                    let target_dir = if cur_dir.is_empty()
-                        || (cur_dir.eq_ignore_ascii_case(r"C:\GTA6_Emu\larp-runtime\x\Larp") && !cur_path.exists())
-                    {
-                        let local = std::env::var("LOCALAPPDATA")
-                            .map(PathBuf::from)
-                            .unwrap_or_else(|_| PathBuf::from("."));
-                        local.join("GTA6-Launcher").join("Larp")
+                    let target_dir = if !cur_dir.is_empty() {
+                        PathBuf::from(&cur_dir)
                     } else {
-                        cur_path
+                        std::env::current_exe()
+                            .ok()
+                            .and_then(|p| p.parent().map(|d| d.join("Larp")))
+                            .unwrap_or_else(|| PathBuf::from(r"C:\GTA6_Emu\larp-runtime\x\Larp"))
                     };
 
                     let px = proxy.clone();

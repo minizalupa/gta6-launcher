@@ -56,6 +56,16 @@ fn get_desktop_dir() -> PathBuf {
 }
 
 fn default_install_dir() -> PathBuf {
+    // Reuse previous installation path if already installed
+    let hkcu = RegKey::predef(HKEY_CURRENT_USER);
+    if let Ok(key) = hkcu.open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\GTA6Launcher") {
+        if let Ok(prev) = key.get_value::<String, _>("InstallLocation") {
+            let trimmed = prev.trim();
+            if !trimmed.is_empty() {
+                return PathBuf::from(trimmed);
+            }
+        }
+    }
     let local = std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".to_string());
     PathBuf::from(local).join("GTA6-Launcher")
 }
@@ -229,7 +239,13 @@ fn main() {
                             d = d.set_directory(&cur);
                         }
                         if let Some(p) = d.pick_folder() {
-                            let target = p.join("GTA6-Launcher");
+                            // Never nest GTA6-Launcher\GTA6-Launcher if already pointing to the install folder
+                            let already_same = p
+                                .file_name()
+                                .map(|n| n.to_string_lossy().eq_ignore_ascii_case("GTA6-Launcher"))
+                                .unwrap_or(false)
+                                || p.join("GTA6Launcher.exe").is_file();
+                            let target = if already_same { p } else { p.join("GTA6-Launcher") };
                             resolve_js(&px, msg.id, true, json!({ "cancelled": false, "path": target.to_string_lossy().to_string() }));
                         } else {
                             resolve_js(&px, msg.id, true, json!({ "cancelled": true }));
