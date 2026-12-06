@@ -73,6 +73,21 @@ impl LauncherConfig {
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
     }
+
+    pub fn apply_gtx1650_preset(&mut self) {
+        self.console_profile = "series-s".to_string();
+        self.skip_intro = true;
+        self.rt_no_rayquery = true;
+        self.highlight_compress = 0.40;
+        self.shadow_lift = 0.25;
+        self.pipeline_wait_ms = 8;
+        self.frame_rate = "30".to_string();
+        self.stream_budget = "1600".to_string();
+        self.resolution = "1280x720".to_string();
+        self.texture_detail = "2 levels down".to_string();
+        self.reflex = "boost".to_string();
+        self.motion_blur = "off".to_string();
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]

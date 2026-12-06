@@ -824,8 +824,9 @@
         <section class="tab" id="tab-graphics">
           <div class="section-head">
             <h2 class="section-title" data-i18n="gfxTitle">Graphics Settings</h2>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super Preset</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-sec" onclick="applyPreset1650()" data-i18n="btnPreset1650">GTX 1650 (4 GB)</button>
+              <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super (6 GB)</button>
               <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
             </div>
           </div>
@@ -1047,7 +1048,8 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlay: "PLAY",
       btnPlaying: "RUNNING...",
       gfxTitle: "Graphics Settings",
-      btnPreset: "GTX 1660 Super Preset",
+      btnPreset: "GTX 1660 Super (6 GB)",
+      btnPreset1650: "GTX 1650 (4 GB)",
       btnSave: "Save",
       gfxPanelDisplay: "Display & Memory (safe [picture] section)",
       lblResolution: "Screen Resolution",
@@ -1096,7 +1098,8 @@ Click "Check for Updates" to check for a newer version.</div>
       off: "Off",
       textures: "Textures",
       toastSaved: "Settings saved & synced with Larp",
-      toastPreset: "GTX 1660 Super preset applied",
+      toastPreset: "GTX 1660 Super (6 GB) preset applied",
+      toastPreset1650: "GTX 1650 (4 GB) preset applied",
       toastPath: "Path updated",
       toastLaunching: "Launching GTA VI...",
       toastStopping: "Stopping game process...",
@@ -1140,7 +1143,8 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlay: "ИГРАТЬ",
       btnPlaying: "В ИГРЕ...",
       gfxTitle: "Настройки графики",
-      btnPreset: "Пресет GTX 1660 Super",
+      btnPreset: "GTX 1660 Super (6 ГБ)",
+      btnPreset1650: "GTX 1650 (4 ГБ)",
       btnSave: "Сохранить",
       gfxPanelDisplay: "Экран и память (безопасная секция [picture])",
       lblResolution: "Разрешение экрана",
@@ -1189,7 +1193,8 @@ Click "Check for Updates" to check for a newer version.</div>
       off: "Выкл",
       textures: "Текстуры",
       toastSaved: "Настройки сохранены и применены к Larp",
-      toastPreset: "Применён пресет для GTX 1660 Super",
+      toastPreset: "Применён пресет для GTX 1660 Super (6 ГБ)",
+      toastPreset1650: "Применён пресет для GTX 1650 (4 ГБ)",
       toastPath: "Путь обновлён",
       toastLaunching: "Запускаю GTA VI...",
       toastStopping: "Останавливаю процесс игры...",
@@ -1433,6 +1438,12 @@ Click "Check for Updates" to check for a newer version.</div>
     const s = await pywebview.api.apply_gtx1660s_preset();
     renderState(s);
     showToast(t("toastPreset"));
+  }
+
+  async function applyPreset1650() {
+    const s = await pywebview.api.apply_gtx1650_preset();
+    renderState(s);
+    showToast(t("toastPreset1650"));
   }
 
   async function browse(target) {

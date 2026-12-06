@@ -200,6 +200,15 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                 state.state_json()
             }
 
+            "apply_gtx1650_preset" => {
+                let mut cfg = state.cfg.lock().unwrap().clone();
+                cfg.apply_gtx1650_preset();
+                save_config(&cfg);
+                sync_larp_files(&cfg);
+                *state.cfg.lock().unwrap() = cfg;
+                state.state_json()
+            }
+
             "browse_folder" => {
                 let target = msg.args.first().and_then(|v| v.as_str()).unwrap_or("larp");
                 let initial = {
