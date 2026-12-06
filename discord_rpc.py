@@ -12,7 +12,7 @@ from pypresence import Presence
 
 APPLICATION_ID = "1541019339187163237"
 IMAGE_KEY = "vi"
-INVITE_BUTTON_LABEL = "Открыть в Discord"
+INVITE_BUTTON_LABEL = "Open in Discord"
 INVITE_BUTTON_URL = "https://discord.com/games/1445160676522856458"
 
 

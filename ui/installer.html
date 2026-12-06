@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>Установка GTA VI Launcher</title>
+<title>GTA VI Launcher Setup</title>
 <style>
   :root {
     --pink: #ff3e9d;
@@ -179,9 +179,9 @@
     <div class="titlebar">
       <div class="title-left pywebview-drag-region">
         <img src="../assets/icon.png" alt="VI" />
-        <span>Установщик GTA VI Launcher</span>
+        <span>GTA VI Launcher Setup</span>
       </div>
-      <button class="close-btn" onclick="pywebview.api.close_window()">✕</button>
+      <button class="close-btn" onclick="pywebview.api.close_window()" title="Close">✕</button>
     </div>
 
     <div class="body">
@@ -189,31 +189,31 @@
         <img src="../assets/icon.png" alt="VI" />
         <div>
           <h1 id="titleText">GTA VI Launcher</h1>
-          <p id="subText">Установка лаунчера — NVIDIA Larp Edition (GTX 1660 Super + Discord RPC)</p>
+          <p id="subText">NVIDIA Larp Edition — GTX 1660 Super preset, Discord RPC & auto-updater</p>
         </div>
       </div>
 
       <div class="card">
-        <div class="label">Папка установки</div>
+        <div class="label">Install Directory</div>
         <div class="path-row">
           <input type="text" id="installDir" />
-          <button class="btn-sec" onclick="browseDir()">Обзор...</button>
+          <button class="btn-sec" onclick="browseDir()">Browse...</button>
         </div>
         <div class="checks">
-          <label><input type="checkbox" id="chkDesktop" checked /> Поместить GTA6Launcher.exe на Рабочий стол</label>
-          <label><input type="checkbox" id="chkStart" checked /> Добавить ярлык в меню «Пуск»</label>
-          <label><input type="checkbox" id="chkLaunch" checked /> Запустить GTA VI Launcher после установки</label>
+          <label><input type="checkbox" id="chkDesktop" checked /> Place GTA6Launcher.exe on Desktop</label>
+          <label><input type="checkbox" id="chkStart" checked /> Add Start Menu shortcut</label>
+          <label><input type="checkbox" id="chkLaunch" checked /> Launch GTA VI Launcher after installation</label>
         </div>
       </div>
 
       <div>
         <div class="progress-wrap"><div class="progress-bar" id="pBar"></div></div>
-        <div class="status-text" id="pText" style="margin-top:8px;">Нажми «Установить», чтобы начать установку.</div>
+        <div class="status-text" id="pText" style="margin-top:8px;">Click "Install" to begin setup.</div>
       </div>
 
       <div class="footer">
-        <button class="btn-sec" onclick="pywebview.api.close_window()">Отмена</button>
-        <button class="btn-primary" id="btnInstall" onclick="startInstall()">Установить</button>
+        <button class="btn-sec" onclick="pywebview.api.close_window()">Cancel</button>
+        <button class="btn-primary" id="btnInstall" onclick="startInstall()">Install</button>
       </div>
     </div>
   </div>
@@ -236,7 +236,7 @@
   async function startInstall() {
     const btn = document.getElementById("btnInstall");
     btn.disabled = true;
-    btn.textContent = "Установка...";
+    btn.textContent = "Installing...";
     await pywebview.api.run_install({
       install_dir: document.getElementById("installDir").value.trim(),
       desktop_shortcut: document.getElementById("chkDesktop").checked,
@@ -254,12 +254,12 @@
     const btn = document.getElementById("btnInstall");
     if (ev.ok) {
       btn.disabled = false;
-      btn.textContent = "Готово";
+      btn.textContent = "Finish";
       btn.onclick = () => pywebview.api.launch_installed();
     } else {
       btn.disabled = false;
-      btn.textContent = "Повторить";
-      document.getElementById("pText").textContent = "Ошибка: " + (ev.error || "неизвестная ошибка");
+      btn.textContent = "Retry";
+      document.getElementById("pText").textContent = "Error: " + (ev.error || "unknown error");
     }
   };
 </script>

@@ -19,6 +19,7 @@ DEFAULT_LARP_DIR = r"C:\GTA6_Emu\larp-runtime\x\Larp"
 DEFAULT_GAME_DIR = r"C:\Users\USER\Downloads\GTA 6 WORK FOLDER"
 
 DEFAULT_CONFIG: Dict[str, Any] = {
+    "language": "en",  # en | ru
     "larp_dir": DEFAULT_LARP_DIR,
     "game_dir": DEFAULT_GAME_DIR,
     "console_profile": "series-s",  # series-s | series-x

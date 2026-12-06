@@ -143,7 +143,7 @@ class InstallerApi:
             make_start = bool(opts.get("start_menu", True))
             launch_after = bool(opts.get("launch_after", True))
 
-            self._emit("onInstallProgress", {"percent": 10, "text": "Закрываю запущенный лаунчер (если открыт)..."})
+            self._emit("onInstallProgress", {"percent": 10, "text": "Closing running launcher instance (if open)..."})
             subprocess.run(
                 ["taskkill", "/f", "/im", "GTA6Launcher.exe"],
                 creationflags=subprocess.CREATE_NO_WINDOW,
@@ -151,14 +151,14 @@ class InstallerApi:
                 stderr=subprocess.DEVNULL,
             )
 
-            self._emit("onInstallProgress", {"percent": 25, "text": f"Создаю папку {install_dir}..."})
+            self._emit("onInstallProgress", {"percent": 25, "text": f"Creating folder {install_dir}..."})
             install_dir.mkdir(parents=True, exist_ok=True)
 
             payload_zip = resource_path("payload.zip")
             if not payload_zip.is_file():
-                raise FileNotFoundError(f"Не найден встроенный payload.zip ({payload_zip})")
+                raise FileNotFoundError(f"Embedded payload.zip not found ({payload_zip})")
 
-            self._emit("onInstallProgress", {"percent": 45, "text": "Распаковываю GTA VI Launcher..."})
+            self._emit("onInstallProgress", {"percent": 45, "text": "Extracting GTA VI Launcher..."})
             with zipfile.ZipFile(payload_zip, "r") as zf:
                 zf.extractall(install_dir)
 
@@ -166,7 +166,7 @@ class InstallerApi:
             icon_path = install_dir / "icon.ico"
             self._installed_exe = exe_path
 
-            self._emit("onInstallProgress", {"percent": 75, "text": "Копирую GTA6Launcher.exe на Рабочий стол и создаю ярлык..."})
+            self._emit("onInstallProgress", {"percent": 75, "text": "Placing GTA6Launcher.exe on Desktop & Start Menu..."})
             if make_desktop:
                 desktop_exe = get_desktop_dir() / "GTA6Launcher.exe"
                 desktop_exe.parent.mkdir(parents=True, exist_ok=True)
@@ -182,10 +182,10 @@ class InstallerApi:
                 )
                 create_shortcut(start_menu, exe_path, icon_path, install_dir)
 
-            self._emit("onInstallProgress", {"percent": 92, "text": "Регистрирую приложение в Windows..."})
+            self._emit("onInstallProgress", {"percent": 92, "text": "Registering application in Windows..."})
             register_uninstaller(install_dir, exe_path, icon_path)
 
-            self._emit("onInstallProgress", {"percent": 100, "text": "Установка успешно завершена!"})
+            self._emit("onInstallProgress", {"percent": 100, "text": "Installation completed successfully!"})
             self._emit("onInstallDone", {"ok": True, "launch_after": launch_after})
 
             if launch_after and exe_path.is_file():
@@ -208,7 +208,7 @@ def main() -> None:
     api = InstallerApi()
     html_path = resource_path("ui/installer.html")
     window = webview.create_window(
-        title=f"Установка {APP_NAME}",
+        title=f"{APP_NAME} Setup",
         url=html_path.as_uri(),
         js_api=api,
         width=760,

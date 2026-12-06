@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -36,7 +36,6 @@
     position: relative;
   }
 
-  /* Полноэкранный арт Vice City */
   .hero-bg {
     position: fixed;
     inset: 0;
@@ -63,7 +62,6 @@
     border: 1px solid rgba(255, 62, 157, 0.25);
   }
 
-  /* Кастомный заголовок окна */
   .titlebar {
     height: 44px;
     display: flex;
@@ -137,14 +135,12 @@
     color: #fff;
   }
 
-  /* Основная сетка */
   .main-body {
     flex: 1;
     display: flex;
     min-height: 0;
   }
 
-  /* Левое меню */
   .sidebar {
     width: 224px;
     padding: 20px 14px;
@@ -219,17 +215,11 @@
     box-shadow: 0 0 8px var(--ok);
   }
 
-  .dot.warn {
-    background: var(--orange);
-    box-shadow: 0 0 8px var(--orange);
-  }
-
   .dot.err {
     background: var(--err);
     box-shadow: 0 0 8px var(--err);
   }
 
-  /* Контентная область */
   .content {
     flex: 1;
     padding: 28px 34px;
@@ -238,14 +228,8 @@
     flex-direction: column;
   }
 
-  .content::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .content::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
-    border-radius: 6px;
-  }
+  .content::-webkit-scrollbar { width: 6px; }
+  .content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 6px; }
 
   .tab {
     display: none;
@@ -254,16 +238,13 @@
     animation: fadeIn 0.2s ease;
   }
 
-  .tab.active {
-    display: flex;
-  }
+  .tab.active { display: flex; }
 
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Главная вкладка */
   .hero-header {
     margin-top: 12px;
     max-width: 560px;
@@ -362,7 +343,6 @@
     font-weight: 600;
   }
 
-  /* Switch */
   .switch {
     position: relative;
     display: inline-block;
@@ -371,11 +351,7 @@
     flex-shrink: 0;
   }
 
-  .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
-  }
+  .switch input { opacity: 0; width: 0; height: 0; }
 
   .slider {
     position: absolute;
@@ -402,11 +378,8 @@
     background: linear-gradient(135deg, var(--pink), var(--orange));
   }
 
-  .switch input:checked + .slider:before {
-    transform: translateX(18px);
-  }
+  .switch input:checked + .slider:before { transform: translateX(18px); }
 
-  /* Нижняя панель запуска */
   .play-dock {
     margin-top: auto;
     display: flex;
@@ -421,27 +394,10 @@
     box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
   }
 
-  .dock-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .dock-title {
-    font-size: 14px;
-    font-weight: 700;
-  }
-
-  .dock-meta {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  .play-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .dock-info { display: flex; flex-direction: column; gap: 4px; }
+  .dock-title { font-size: 14px; font-weight: 700; }
+  .dock-meta { font-size: 12px; color: var(--muted); }
+  .play-actions { display: flex; align-items: center; gap: 10px; }
 
   .btn-play {
     padding: 15px 38px;
@@ -461,10 +417,6 @@
   .btn-play:hover {
     transform: translateY(-2px);
     box-shadow: 0 12px 34px rgba(255, 46, 147, 0.62);
-  }
-
-  .btn-play:active {
-    transform: translateY(0);
   }
 
   .btn-play.running {
@@ -501,11 +453,8 @@
     cursor: pointer;
   }
 
-  .btn-danger:hover {
-    background: rgba(255, 92, 122, 0.35);
-  }
+  .btn-danger:hover { background: rgba(255, 92, 122, 0.35); }
 
-  /* Карточки настроек */
   .section-head {
     display: flex;
     align-items: center;
@@ -513,10 +462,7 @@
     margin-bottom: 18px;
   }
 
-  .section-title {
-    font-size: 24px;
-    font-weight: 800;
-  }
+  .section-title { font-size: 24px; font-weight: 800; }
 
   .panel {
     background: var(--glass-strong);
@@ -542,20 +488,8 @@
     gap: 14px 20px;
   }
 
-  .field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .field label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    display: flex;
-    justify-content: space-between;
-  }
-
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
   .field select,
   .field input[type="text"],
   .field input[type="number"] {
@@ -569,35 +503,13 @@
   }
 
   .field select:focus,
-  .field input:focus {
-    border-color: var(--pink);
-  }
+  .field input:focus { border-color: var(--pink); }
+  .field input[type="range"] { accent-color: var(--pink); cursor: pointer; }
+  .path-row { display: flex; gap: 8px; }
+  .path-row input { flex: 1; }
+  .badge-ok { color: var(--ok); font-weight: 700; }
+  .badge-err { color: var(--err); font-weight: 700; }
 
-  .field input[type="range"] {
-    accent-color: var(--pink);
-    cursor: pointer;
-  }
-
-  .path-row {
-    display: flex;
-    gap: 8px;
-  }
-
-  .path-row input {
-    flex: 1;
-  }
-
-  .badge-ok {
-    color: var(--ok);
-    font-weight: 700;
-  }
-
-  .badge-err {
-    color: var(--err);
-    font-weight: 700;
-  }
-
-  /* Discord Preview */
   .discord-preview {
     display: flex;
     align-items: center;
@@ -609,38 +521,12 @@
     margin-top: 12px;
   }
 
-  .discord-preview img {
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
-  }
+  .discord-preview img { width: 56px; height: 56px; border-radius: 10px; }
+  .discord-meta { display: flex; flex-direction: column; gap: 2px; }
+  .discord-playing { font-size: 11px; text-transform: uppercase; font-weight: 800; color: #b5bac1; letter-spacing: 0.6px; }
+  .discord-game { font-size: 15px; font-weight: 700; color: #fff; }
+  .discord-time { font-size: 12px; color: #949ba4; }
 
-  .discord-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .discord-playing {
-    font-size: 11px;
-    text-transform: uppercase;
-    font-weight: 800;
-    color: #b5bac1;
-    letter-spacing: 0.6px;
-  }
-
-  .discord-game {
-    font-size: 15px;
-    font-weight: 700;
-    color: #fff;
-  }
-
-  .discord-time {
-    font-size: 12px;
-    color: #949ba4;
-  }
-
-  /* Прогрессбар обновлений */
   .progress-wrap {
     width: 100%;
     height: 10px;
@@ -689,10 +575,7 @@
     z-index: 99;
   }
 
-  .toast.show {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  .toast.show { opacity: 1; transform: translateY(0); }
 </style>
 </head>
 <body>
@@ -700,60 +583,57 @@
   <div class="hero-overlay"></div>
 
   <div class="app-shell">
-    <!-- Заголовок окна -->
     <div class="titlebar">
       <div class="titlebar-left pywebview-drag-region">
         <img src="../assets/icon.png" class="brand-icon" alt="VI" />
         <span class="brand-name">Grand Theft Auto VI Launcher</span>
-        <span class="ver-pill" id="versionPill">v1.0.0</span>
+        <span class="ver-pill" id="versionPill">v1.0.2</span>
       </div>
       <div class="win-controls">
-        <button class="win-btn" onclick="pywebview.api.minimize_window()" title="Свернуть">—</button>
-        <button class="win-btn close" onclick="pywebview.api.close_window()" title="Закрыть">✕</button>
+        <button class="win-btn" onclick="pywebview.api.minimize_window()" title="Minimize">—</button>
+        <button class="win-btn close" onclick="pywebview.api.close_window()" title="Close">✕</button>
       </div>
     </div>
 
     <div class="main-body">
-      <!-- Боковое меню -->
       <aside class="sidebar">
         <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">
-          <span class="nav-ico">▶</span> Главная
+          <span class="nav-ico">▶</span> <span data-i18n="navHome">Home</span>
         </button>
         <button class="nav-btn" data-tab="graphics" onclick="switchTab('graphics', this)">
-          <span class="nav-ico">⚙</span> Графика
+          <span class="nav-ico">⚙</span> <span data-i18n="navGraphics">Graphics</span>
         </button>
         <button class="nav-btn" data-tab="paths" onclick="switchTab('paths', this)">
-          <span class="nav-ico">📁</span> Пути и Discord
+          <span class="nav-ico">📁</span> <span data-i18n="navSettings">Settings & Paths</span>
         </button>
         <button class="nav-btn" data-tab="updates" onclick="switchTab('updates', this)">
-          <span class="nav-ico">⬇</span> Обновления
+          <span class="nav-ico">⬇</span> <span data-i18n="navUpdates">Updates</span>
         </button>
 
         <div class="sidebar-footer">
           <div class="status-row">
             <span class="dot" id="statusDot"></span>
-            <span id="statusText">Готов к запуску</span>
+            <span id="statusText">Ready to Launch</span>
           </div>
-          <div id="gpuHint">GTX 1660 Super · RT Fallback</div>
-          <div id="rpcHint">Discord RPC: Вкл</div>
+          <div id="gpuHint">Series S · RT Fallback</div>
+          <div id="rpcHint">Discord RPC: On</div>
         </div>
       </aside>
 
-      <!-- Вкладки -->
       <main class="content">
-        <!-- ГЛАВНАЯ -->
+        <!-- HOME -->
         <section class="tab active" id="tab-home">
           <div class="hero-header">
             <div class="eyebrow">● VICE CITY · NVIDIA LARP EDITION</div>
             <h1 class="hero-title">GRAND THEFT<br/>AUTO VI</h1>
-            <p class="hero-sub">
-              Кастомный запуск через Larp с оптимизацией под GTX 1660 Super (без чёрных теней DXR 1.1) и автоматическим скрытым статусом в Discord.
+            <p class="hero-sub" data-i18n="heroSub">
+              Custom launcher for Larp optimized for NVIDIA GTX 1660 Super (DXR 1.0 RT fallback without black shadows) with silent background Discord Rich Presence.
             </p>
           </div>
 
           <div class="quick-bar">
             <div class="quick-card">
-              <div class="quick-label">Профиль консоли</div>
+              <div class="quick-label" data-i18n="qProfile">Console Profile</div>
               <div class="seg-group">
                 <button class="seg-btn" id="prof-s" onclick="setProfile('series-s')">Series S</button>
                 <button class="seg-btn" id="prof-x" onclick="setProfile('series-x')">Series X</button>
@@ -761,9 +641,9 @@
             </div>
 
             <div class="quick-card">
-              <div class="quick-label">Запуск</div>
+              <div class="quick-label" data-i18n="qLaunch">Startup</div>
               <div class="toggle-row">
-                <span>Пропуск интро</span>
+                <span data-i18n="qSkipIntro">Skip Intro</span>
                 <label class="switch">
                   <input type="checkbox" id="qSkipIntro" onchange="syncQuickToggle()" />
                   <span class="slider"></span>
@@ -772,7 +652,7 @@
             </div>
 
             <div class="quick-card">
-              <div class="quick-label">Статус Discord</div>
+              <div class="quick-label" data-i18n="qDiscord">Discord Status</div>
               <div class="toggle-row">
                 <span>Discord RPC</span>
                 <label class="switch">
@@ -785,90 +665,90 @@
 
           <div class="play-dock">
             <div class="dock-info">
-              <div class="dock-title" id="dockTitle">Готово к запуску</div>
-              <div class="dock-meta" id="dockMeta">1664×936 · 30 FPS · Текстуры: 1 level down · RT Fallback: Вкл</div>
+              <div class="dock-title" id="dockTitle">Ready to launch</div>
+              <div class="dock-meta" id="dockMeta">1664×936 · 30 FPS · Textures: 1 level down · RT Fallback: On</div>
             </div>
             <div class="play-actions">
-              <button class="btn-danger" id="btnStop" style="display:none" onclick="stopGame()">Остановить</button>
-              <button class="btn-play" id="btnPlay" onclick="launchGame()">ИГРАТЬ</button>
+              <button class="btn-danger" id="btnStop" style="display:none" onclick="stopGame()" data-i18n="btnStop">Stop</button>
+              <button class="btn-play" id="btnPlay" onclick="launchGame()">PLAY</button>
             </div>
           </div>
         </section>
 
-        <!-- ГРАФИКА -->
+        <!-- GRAPHICS -->
         <section class="tab" id="tab-graphics">
           <div class="section-head">
-            <h2 class="section-title">Настройки графики</h2>
+            <h2 class="section-title" data-i18n="gfxTitle">Graphics Settings</h2>
             <div style="display:flex; gap:8px;">
-              <button class="btn-sec" onclick="applyPreset()">Пресет GTX 1660 Super</button>
-              <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()">Сохранить</button>
+              <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super Preset</button>
+              <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-title">Экран и память (безопасная секция [picture])</div>
+            <div class="panel-title" data-i18n="gfxPanelDisplay">Display & Memory (safe [picture] section)</div>
             <div class="grid-2">
               <div class="field">
-                <label>Разрешение экрана</label>
+                <label data-i18n="lblResolution">Screen Resolution</label>
                 <select id="cfgResolution">
-                  <option value="1664x936">1664 × 936 (Рекомендуется для 6 ГБ)</option>
+                  <option value="1664x936">1664 × 936 (Recommended for 6 GB)</option>
                   <option value="1920x1080">1920 × 1080 (Full HD)</option>
-                  <option value="1280x720">1280 × 720 (Максимум FPS)</option>
-                  <option value="default">По умолчанию (default)</option>
+                  <option value="1280x720">1280 × 720 (Max FPS)</option>
+                  <option value="default">Default</option>
                 </select>
               </div>
 
               <div class="field">
-                <label>Детализация текстур</label>
+                <label data-i18n="lblTexture">Texture Detail</label>
                 <select id="cfgTextureDetail">
-                  <option value="1 level down">1 level down (Рекомендуется для 6 ГБ)</option>
-                  <option value="2 levels down">2 levels down (Минимум VRAM)</option>
-                  <option value="full">Full (Полные)</option>
-                  <option value="default">По умолчанию</option>
+                  <option value="1 level down">1 level down (Recommended for 6 GB)</option>
+                  <option value="2 levels down">2 levels down (Lowest VRAM)</option>
+                  <option value="full">Full</option>
+                  <option value="default">Default</option>
                 </select>
               </div>
 
               <div class="field">
-                <label>Лимит FPS (options.ini)</label>
+                <label data-i18n="lblFps">Frame Rate Cap (options.ini)</label>
                 <select id="cfgFrameRate">
-                  <option value="30">30 FPS (Стабильнее)</option>
+                  <option value="30">30 FPS</option>
                   <option value="40">40 FPS</option>
                   <option value="60">60 FPS</option>
                 </select>
               </div>
 
               <div class="field">
-                <label>Бюджет стриминга VRAM (МБ)</label>
+                <label data-i18n="lblBudget">VRAM Stream Budget (MB)</label>
                 <input type="number" id="cfgStreamBudget" min="1000" max="6000" step="100" value="2100" />
               </div>
 
               <div class="field">
                 <label>NVIDIA Reflex</label>
                 <select id="cfgReflex">
-                  <option value="boost">Boost (Макс. частоты + мин. задержка)</option>
+                  <option value="boost">Boost</option>
                   <option value="on">On</option>
                   <option value="off">Off</option>
-                  <option value="default">По умолчанию</option>
+                  <option value="default">Default</option>
                 </select>
               </div>
 
               <div class="field">
-                <label>Размытие в движении (Motion Blur)</label>
+                <label data-i18n="lblBlur">Motion Blur</label>
                 <select id="cfgMotionBlur">
-                  <option value="off">Выключено (Чётче)</option>
-                  <option value="on">Включено</option>
-                  <option value="default">По умолчанию</option>
+                  <option value="off">Off</option>
+                  <option value="on">On</option>
+                  <option value="default">Default</option>
                 </select>
               </div>
             </div>
           </div>
 
           <div class="panel">
-            <div class="panel-title">Патч освещения для GTX 1660 Super (DXR 1.0)</div>
+            <div class="panel-title" data-i18n="gfxPanelRt">Lighting Patch for GTX 1660 Super (DXR 1.0)</div>
             <div class="toggle-row" style="margin-bottom: 16px;">
               <div>
-                <div style="font-size:14px; font-weight:700;">Отключить RayQuery (LARP_RT_NO_RAYQUERY)</div>
-                <div style="font-size:12px; color:var(--muted);">Убирает чёрные тени на GTX 1660 Super, переводя шейдеры в sky-ambient фоллбек</div>
+                <div style="font-size:14px; font-weight:700;" data-i18n="rtTitle">Disable RayQuery (LARP_RT_NO_RAYQUERY)</div>
+                <div style="font-size:12px; color:var(--muted);" data-i18n="rtDesc">Fixes pitch-black shadows on DXR 1.0 GPUs using the built-in sky-ambient fallback</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="cfgRtFallback" />
@@ -878,12 +758,12 @@
 
             <div class="grid-2">
               <div class="field">
-                <label>Сжатие пересветов / Bloom <span id="valHighlight">0.40</span></label>
+                <label><span data-i18n="lblHighlight">Highlight / Bloom Roll-off</span> <span id="valHighlight">0.40</span></label>
                 <input type="range" id="cfgHighlight" min="0" max="1" step="0.05" value="0.40"
                   oninput="document.getElementById('valHighlight').textContent = Number(this.value).toFixed(2)" />
               </div>
               <div class="field">
-                <label>Подъём тёмных теней <span id="valShadow">0.25</span></label>
+                <label><span data-i18n="lblShadow">Shadow Lift</span> <span id="valShadow">0.25</span></label>
                 <input type="range" id="cfgShadow" min="0" max="0.8" step="0.05" value="0.25"
                   oninput="document.getElementById('valShadow').textContent = Number(this.value).toFixed(2)" />
               </div>
@@ -891,35 +771,46 @@
           </div>
         </section>
 
-        <!-- ПУТИ И DISCORD -->
+        <!-- SETTINGS & PATHS -->
         <section class="tab" id="tab-paths">
           <div class="section-head">
-            <h2 class="section-title">Пути и Discord RPC</h2>
-            <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()">Сохранить</button>
+            <h2 class="section-title" data-i18n="setTitle">Settings & Paths</h2>
+            <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
           </div>
 
           <div class="panel">
-            <div class="panel-title">Расположение файлов</div>
+            <div class="panel-title" data-i18n="setLangPanel">Language / Язык</div>
+            <div class="field" style="max-width: 320px;">
+              <label data-i18n="lblLang">Launcher Interface Language</label>
+              <select id="cfgLanguage" onchange="changeLanguage(this.value)">
+                <option value="en">English (Default)</option>
+                <option value="ru">Русский</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title" data-i18n="setPathsPanel">File Locations</div>
             <div class="field" style="margin-bottom:14px;">
-              <label>Папка Larp (где лежит bin\larp.exe) <span id="larpStatus"></span></label>
+              <label><span data-i18n="lblLarpDir">Larp Folder (contains bin\larp.exe)</span> <span id="larpStatus"></span></label>
               <div class="path-row">
                 <input type="text" id="cfgLarpDir" />
-                <button class="btn-sec" onclick="browse('larp')">Обзор...</button>
-                <button class="btn-sec" onclick="pywebview.api.open_folder('larp')">Открыть</button>
+                <button class="btn-sec" onclick="browse('larp')" data-i18n="btnBrowse">Browse...</button>
+                <button class="btn-sec" onclick="pywebview.api.open_folder('larp')" data-i18n="btnOpen">Open</button>
               </div>
             </div>
 
             <div class="field" style="margin-bottom:14px;">
-              <label>Папка GTA 6 (где лежит game_scarlett_master.exe) <span id="gameStatus"></span></label>
+              <label><span data-i18n="lblGameDir">GTA 6 Folder (contains game_scarlett_master.exe)</span> <span id="gameStatus"></span></label>
               <div class="path-row">
                 <input type="text" id="cfgGameDir" />
-                <button class="btn-sec" onclick="browse('game')">Обзор...</button>
-                <button class="btn-sec" onclick="pywebview.api.open_folder('game')">Открыть</button>
+                <button class="btn-sec" onclick="browse('game')" data-i18n="btnBrowse">Browse...</button>
+                <button class="btn-sec" onclick="pywebview.api.open_folder('game')" data-i18n="btnOpen">Open</button>
               </div>
             </div>
 
             <div style="display:flex; gap:8px;">
-              <button class="btn-sec" onclick="pywebview.api.open_folder('logs')">Открыть папку логов (play.log)</button>
+              <button class="btn-sec" onclick="pywebview.api.open_folder('logs')" data-i18n="btnLogs">Open Logs Folder (play.log)</button>
             </div>
           </div>
 
@@ -927,8 +818,8 @@
             <div class="panel-title">Discord Rich Presence</div>
             <div class="toggle-row">
               <div>
-                <div style="font-size:14px; font-weight:700;">Показывать статус в Discord во время игры</div>
-                <div style="font-size:12px; color:var(--muted);">Работает полностью скрыто в фоне и сам выключается при закрытии GTA 6</div>
+                <div style="font-size:14px; font-weight:700;" data-i18n="rpcTitle">Show Discord status while playing</div>
+                <div style="font-size:12px; color:var(--muted);" data-i18n="rpcDesc">Runs silently in the background and closes automatically when GTA 6 exits</div>
               </div>
               <label class="switch">
                 <input type="checkbox" id="cfgDiscordRpc" onchange="document.getElementById('qDiscordRpc').checked = this.checked" />
@@ -939,51 +830,42 @@
             <div class="discord-preview">
               <img src="../assets/icon.png" alt="VI" />
               <div class="discord-meta">
-                <div class="discord-playing">Играет в</div>
+                <div class="discord-playing" data-i18n="rpcPlaying">Playing</div>
                 <div class="discord-game">Grand Theft Auto VI</div>
-                <div class="discord-time">00:12 прошло · без лишней надписи снизу</div>
+                <div class="discord-time" data-i18n="rpcTime">00:12 elapsed · clean status without extra subtitle</div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ОБНОВЛЕНИЯ -->
+        <!-- UPDATES -->
         <section class="tab" id="tab-updates">
           <div class="section-head">
-            <h2 class="section-title">Обновления (GitHub Releases)</h2>
-            <button class="btn-sec" style="border-color: var(--cyan);" onclick="checkUpdates()">Проверить сейчас</button>
+            <h2 class="section-title" data-i18n="updTitle">Updates (GitHub Releases)</h2>
+            <button class="btn-sec" style="border-color: var(--cyan);" onclick="checkUpdates()" data-i18n="btnCheckNow">Check Now</button>
           </div>
 
           <div class="panel">
-            <div class="panel-title">Репозиторий обновлений</div>
+            <div class="panel-title" data-i18n="updRepoPanel">Update Repository</div>
             <div class="field" style="margin-bottom:12px;">
-              <label>GitHub репозиторий (формат: логин/репозиторий)</label>
+              <label data-i18n="lblGithubRepo">GitHub Repository (owner/repo)</label>
               <div class="path-row">
-                <input type="text" id="cfgGithubRepo" placeholder="например: myname/gta6-launcher" />
-                <button class="btn-sec" onclick="checkUpdates()">Проверить</button>
+                <input type="text" id="cfgGithubRepo" placeholder="minizalupa/gta6-launcher" />
+                <button class="btn-sec" onclick="checkUpdates()" data-i18n="btnCheck">Check</button>
               </div>
             </div>
 
-            <div id="updateStatus" class="update-box">Текущая версия лаунчера: v1.0.0.
-Укажи свой GitHub-репозиторий и нажми «Проверить», чтобы автоматически находить и устанавливать новые версии.</div>
+            <div id="updateStatus" class="update-box">Current version: v1.0.2.
+Click "Check" to look for new releases on GitHub.</div>
 
             <div class="progress-wrap" id="updProgressWrap">
               <div class="progress-bar" id="updProgressBar"></div>
             </div>
 
             <div style="margin-top:12px; display:flex; gap:10px;">
-              <button class="btn-play" id="btnInstallUpdate" style="display:none; padding:11px 24px; font-size:13px;" onclick="installUpdate()">
-                Скачать и установить обновление
+              <button class="btn-play" id="btnInstallUpdate" style="display:none; padding:11px 24px; font-size:13px;" onclick="installUpdate()" data-i18n="btnInstallUpd">
+                Download & Install Update
               </button>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="panel-title">Как выпускать обновления за 1 минуту</div>
-            <div style="font-size:13px; color:#d4cbe6; line-height:1.6;">
-              1. Подними номер версии в файле <b>version.py</b> (например, с <b>1.0.0</b> на <b>1.0.1</b>).<br/>
-              2. Запусти <b>build_all.ps1</b> — он автоматически соберёт новый <b>GTA6Launcher_Setup.exe</b>.<br/>
-              3. На GitHub в разделе <b>Releases → Draft a new release</b> укажи тег <b>v1.0.1</b> и прикрепи <b>GTA6Launcher_Setup.exe</b> — у всех пользователей лаунчер сам увидит и установит обновление!
             </div>
           </div>
         </section>
@@ -994,14 +876,178 @@
   <div class="toast" id="toast"></div>
 
 <script>
+  const I18N = {
+    en: {
+      navHome: "Home",
+      navGraphics: "Graphics",
+      navSettings: "Settings & Paths",
+      navUpdates: "Updates",
+      heroSub: "Custom launcher for Larp optimized for NVIDIA GTX 1660 Super (DXR 1.0 RT fallback without black shadows) with silent background Discord Rich Presence.",
+      qProfile: "Console Profile",
+      qLaunch: "Startup",
+      qSkipIntro: "Skip Intro",
+      qDiscord: "Discord Status",
+      btnStop: "Stop",
+      btnPlay: "PLAY",
+      btnPlaying: "RUNNING...",
+      gfxTitle: "Graphics Settings",
+      btnPreset: "GTX 1660 Super Preset",
+      btnSave: "Save",
+      gfxPanelDisplay: "Display & Memory (safe [picture] section)",
+      lblResolution: "Screen Resolution",
+      lblTexture: "Texture Detail",
+      lblFps: "Frame Rate Cap (options.ini)",
+      lblBudget: "VRAM Stream Budget (MB)",
+      lblBlur: "Motion Blur",
+      gfxPanelRt: "Lighting Patch for GTX 1660 Super (DXR 1.0)",
+      rtTitle: "Disable RayQuery (LARP_RT_NO_RAYQUERY)",
+      rtDesc: "Fixes pitch-black shadows on DXR 1.0 GPUs using the built-in sky-ambient fallback",
+      lblHighlight: "Highlight / Bloom Roll-off",
+      lblShadow: "Shadow Lift",
+      setTitle: "Settings & Paths",
+      setLangPanel: "Language / Язык",
+      lblLang: "Launcher Interface Language",
+      setPathsPanel: "File Locations",
+      lblLarpDir: "Larp Folder (contains bin\\larp.exe)",
+      lblGameDir: "GTA 6 Folder (contains game_scarlett_master.exe)",
+      btnBrowse: "Browse...",
+      btnOpen: "Open",
+      btnLogs: "Open Logs Folder (play.log)",
+      rpcTitle: "Show Discord status while playing",
+      rpcDesc: "Runs silently in the background and closes automatically when GTA 6 exits",
+      rpcPlaying: "Playing",
+      rpcTime: "00:12 elapsed · clean status without extra subtitle",
+      updTitle: "Updates (GitHub Releases)",
+      btnCheckNow: "Check Now",
+      updRepoPanel: "Update Repository",
+      lblGithubRepo: "GitHub Repository (owner/repo)",
+      btnCheck: "Check",
+      btnInstallUpd: "Download & Install Update",
+      stReady: "Ready to Launch",
+      stRunning: "Game Running",
+      stSetPaths: "Check Game Paths",
+      dockReady: "Ready to launch",
+      dockRunning: "GTA VI is running (Discord RPC active)",
+      dockBadPaths: "Verify Larp & GTA 6 folders in Settings & Paths",
+      larpOk: "✓ larp.exe found",
+      larpErr: "✕ larp.exe not found",
+      gameOk: "✓ game_scarlett_master.exe found",
+      gameErr: "✕ game executable not found",
+      on: "On",
+      off: "Off",
+      textures: "Textures",
+      toastSaved: "Settings saved & synced with Larp",
+      toastPreset: "GTX 1660 Super preset applied",
+      toastPath: "Path updated",
+      toastLaunching: "Launching GTA VI...",
+      toastStopping: "Stopping game process...",
+      toastClosed: "GTA VI closed · Discord RPC stopped",
+      updChecking: "Checking GitHub Releases...",
+      updUpToDate: (v) => `You are up to date (v${v}).`,
+      updAvail: (lat, cur, notes) => `New version available: v${lat} (current: v${cur})\n\nRelease notes:\n${notes}`,
+      updDefault: (v) => `Current version: v${v}.\nClick "Check" to look for new releases on GitHub.`,
+      updToastAvail: (v) => `Launcher update v${v} is available!`,
+      toastLang: "Language: English",
+    },
+    ru: {
+      navHome: "Главная",
+      navGraphics: "Графика",
+      navSettings: "Настройки и пути",
+      navUpdates: "Обновления",
+      heroSub: "Кастомный запуск через Larp с оптимизацией под NVIDIA GTX 1660 Super (без чёрных теней DXR 1.0) и автоматическим скрытым статусом в Discord.",
+      qProfile: "Профиль консоли",
+      qLaunch: "Запуск",
+      qSkipIntro: "Пропуск интро",
+      qDiscord: "Статус Discord",
+      btnStop: "Остановить",
+      btnPlay: "ИГРАТЬ",
+      btnPlaying: "В ИГРЕ...",
+      gfxTitle: "Настройки графики",
+      btnPreset: "Пресет GTX 1660 Super",
+      btnSave: "Сохранить",
+      gfxPanelDisplay: "Экран и память (безопасная секция [picture])",
+      lblResolution: "Разрешение экрана",
+      lblTexture: "Детализация текстур",
+      lblFps: "Лимит FPS (options.ini)",
+      lblBudget: "Бюджет стриминга VRAM (МБ)",
+      lblBlur: "Размытие в движении (Motion Blur)",
+      gfxPanelRt: "Патч освещения для GTX 1660 Super (DXR 1.0)",
+      rtTitle: "Отключить RayQuery (LARP_RT_NO_RAYQUERY)",
+      rtDesc: "Убирает чёрные тени на GTX 1660 Super, переводя шейдеры в sky-ambient фоллбек",
+      lblHighlight: "Сжатие пересветов / Bloom",
+      lblShadow: "Подъём тёмных теней",
+      setTitle: "Настройки и пути",
+      setLangPanel: "Язык / Language",
+      lblLang: "Язык интерфейса лаунчера",
+      setPathsPanel: "Расположение файлов",
+      lblLarpDir: "Папка Larp (где лежит bin\\larp.exe)",
+      lblGameDir: "Папка GTA 6 (где лежит game_scarlett_master.exe)",
+      btnBrowse: "Обзор...",
+      btnOpen: "Открыть",
+      btnLogs: "Открыть папку логов (play.log)",
+      rpcTitle: "Показывать статус в Discord во время игры",
+      rpcDesc: "Работает полностью скрыто в фоне и сам выключается при закрытии GTA 6",
+      rpcPlaying: "Играет в",
+      rpcTime: "00:12 прошло · без лишней надписи снизу",
+      updTitle: "Обновления (GitHub Releases)",
+      btnCheckNow: "Проверить сейчас",
+      updRepoPanel: "Репозиторий обновлений",
+      lblGithubRepo: "GitHub репозиторий (логин/репозиторий)",
+      btnCheck: "Проверить",
+      btnInstallUpd: "Скачать и установить обновление",
+      stReady: "Готов к запуску",
+      stRunning: "Игра запущена",
+      stSetPaths: "Укажи пути к игре",
+      dockReady: "Готово к запуску",
+      dockRunning: "GTA VI сейчас работает (Discord RPC активен)",
+      dockBadPaths: "Проверь папки Larp и GTA 6 во вкладке «Настройки и пути»",
+      larpOk: "✓ larp.exe найден",
+      larpErr: "✕ larp.exe не найден",
+      gameOk: "✓ game_scarlett_master.exe найден",
+      gameErr: "✕ игра не найдена",
+      on: "Вкл",
+      off: "Выкл",
+      textures: "Текстуры",
+      toastSaved: "Настройки сохранены и применены к Larp",
+      toastPreset: "Применён пресет для GTX 1660 Super",
+      toastPath: "Путь обновлён",
+      toastLaunching: "Запускаю GTA VI...",
+      toastStopping: "Останавливаю процесс игры...",
+      toastClosed: "GTA VI закрыта · Discord RPC остановлен",
+      updChecking: "Проверяю GitHub Releases...",
+      updUpToDate: (v) => `У тебя установлена последняя версия (v${v}).`,
+      updAvail: (lat, cur, notes) => `Доступна новая версия: v${lat} (у тебя v${cur})\n\nЧто нового:\n${notes}`,
+      updDefault: (v) => `Текущая версия: v${v}.\nНажми «Проверить», чтобы найти новые релизы на GitHub.`,
+      updToastAvail: (v) => `Доступно обновление лаунчера v${v}!`,
+      toastLang: "Язык: Русский",
+    }
+  };
+
   let state = null;
+  let lang = "en";
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (typeof t(k) === "string") el.textContent = t(k);
+    });
+    if (state) {
+      document.getElementById("updateStatus").textContent = t("updDefault")(state.version);
+      renderDynamicTexts(state);
+    }
+  }
 
   function showToast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg;
-    t.classList.add("show");
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
     clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    window._toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
   }
 
   function switchTab(id, btn) {
@@ -1011,19 +1057,37 @@
     if (btn) btn.classList.add("active");
   }
 
+  function renderDynamicTexts(s) {
+    const c = s.config;
+    document.getElementById("larpStatus").innerHTML = s.paths.larp_ok
+      ? `<span class="badge-ok">${t("larpOk")}</span>`
+      : `<span class="badge-err">${t("larpErr")}</span>`;
+    document.getElementById("gameStatus").innerHTML = s.paths.game_ok
+      ? `<span class="badge-ok">${t("gameOk")}</span>`
+      : `<span class="badge-err">${t("gameErr")}</span>`;
+
+    document.getElementById("dockMeta").textContent =
+      `${c.resolution} · ${c.frame_rate} FPS · ${t("textures")}: ${c.texture_detail} · RT Fallback: ${c.rt_no_rayquery ? t("on") : t("off")}`;
+    document.getElementById("rpcHint").textContent = `Discord RPC: ${c.discord_rpc ? t("on") : t("off")}`;
+    document.getElementById("gpuHint").textContent =
+      `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
+
+    updateRunningUI(s.running, s.paths.larp_ok && s.paths.game_ok);
+  }
+
   function renderState(s) {
     state = s;
     const c = s.config;
+    lang = (c.language === "ru") ? "ru" : "en";
+    document.getElementById("cfgLanguage").value = lang;
     document.getElementById("versionPill").textContent = "v" + s.version;
 
-    // Профиль
     document.getElementById("prof-s").classList.toggle("active", c.console_profile === "series-s");
     document.getElementById("prof-x").classList.toggle("active", c.console_profile === "series-x");
     document.getElementById("qSkipIntro").checked = !!c.skip_intro;
     document.getElementById("qDiscordRpc").checked = !!c.discord_rpc;
     document.getElementById("cfgDiscordRpc").checked = !!c.discord_rpc;
 
-    // Графика
     document.getElementById("cfgResolution").value = c.resolution || "1664x936";
     document.getElementById("cfgTextureDetail").value = c.texture_detail || "1 level down";
     document.getElementById("cfgFrameRate").value = String(c.frame_rate || "30");
@@ -1036,25 +1100,11 @@
     document.getElementById("cfgShadow").value = Number(c.shadow_lift ?? 0.25);
     document.getElementById("valShadow").textContent = Number(c.shadow_lift ?? 0.25).toFixed(2);
 
-    // Пути
     document.getElementById("cfgLarpDir").value = c.larp_dir || "";
     document.getElementById("cfgGameDir").value = c.game_dir || "";
     document.getElementById("cfgGithubRepo").value = c.github_repo || "";
 
-    document.getElementById("larpStatus").innerHTML = s.paths.larp_ok
-      ? '<span class="badge-ok">✓ larp.exe найден</span>'
-      : '<span class="badge-err">✕ larp.exe не найден</span>';
-    document.getElementById("gameStatus").innerHTML = s.paths.game_ok
-      ? '<span class="badge-ok">✓ game_scarlett_master.exe найден</span>'
-      : '<span class="badge-err">✕ игра не найдена</span>';
-
-    document.getElementById("dockMeta").textContent =
-      `${c.resolution} · ${c.frame_rate} FPS · Текстуры: ${c.texture_detail} · RT Fallback: ${c.rt_no_rayquery ? "Вкл" : "Выкл"}`;
-    document.getElementById("rpcHint").textContent = `Discord RPC: ${c.discord_rpc ? "Вкл" : "Выкл"}`;
-    document.getElementById("gpuHint").textContent =
-      `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
-
-    updateRunningUI(s.running, s.paths.larp_ok && s.paths.game_ok);
+    applyTranslations();
   }
 
   function updateRunningUI(running, pathsOk = true) {
@@ -1066,22 +1116,22 @@
 
     dot.className = "dot";
     if (running) {
-      st.textContent = "Игра запущена";
-      dockTitle.textContent = "GTA VI сейчас работает (Discord RPC активен)";
-      btn.textContent = "В ИГРЕ...";
+      st.textContent = t("stRunning");
+      dockTitle.textContent = t("dockRunning");
+      btn.textContent = t("btnPlaying");
       btn.classList.add("running");
       stopBtn.style.display = "inline-block";
     } else if (!pathsOk) {
       dot.classList.add("err");
-      st.textContent = "Укажи пути к игре";
-      dockTitle.textContent = "Проверь папку Larp или GTA 6 во вкладке «Пути»";
-      btn.textContent = "ИГРАТЬ";
+      st.textContent = t("stSetPaths");
+      dockTitle.textContent = t("dockBadPaths");
+      btn.textContent = t("btnPlay");
       btn.classList.remove("running");
       stopBtn.style.display = "none";
     } else {
-      st.textContent = "Готов к запуску";
-      dockTitle.textContent = "Готово к запуску";
-      btn.textContent = "ИГРАТЬ";
+      st.textContent = t("stReady");
+      dockTitle.textContent = t("dockReady");
+      btn.textContent = t("btnPlay");
       btn.classList.remove("running");
       stopBtn.style.display = "none";
     }
@@ -1089,6 +1139,7 @@
 
   function collectConfig() {
     const base = state ? Object.assign({}, state.config) : {};
+    base.language = document.getElementById("cfgLanguage").value;
     base.skip_intro = document.getElementById("qSkipIntro").checked;
     base.discord_rpc = document.getElementById("qDiscordRpc").checked;
     base.resolution = document.getElementById("cfgResolution").value;
@@ -1106,13 +1157,20 @@
     return base;
   }
 
+  async function changeLanguage(newLang) {
+    lang = (newLang === "ru") ? "ru" : "en";
+    const s = await pywebview.api.save_settings(collectConfig());
+    renderState(s);
+    showToast(t("toastLang"));
+  }
+
   async function setProfile(prof) {
     if (!state) return;
     const c = collectConfig();
     c.console_profile = prof;
     const s = await pywebview.api.save_settings(c);
     renderState(s);
-    showToast(`Профиль: ${prof === "series-s" ? "Xbox Series S" : "Xbox Series X"}`);
+    showToast(`Profile: ${prof === "series-s" ? "Xbox Series S" : "Xbox Series X"}`);
   }
 
   async function syncQuickToggle() {
@@ -1125,20 +1183,20 @@
     document.getElementById("qDiscordRpc").checked = document.getElementById("cfgDiscordRpc").checked;
     const s = await pywebview.api.save_settings(collectConfig());
     renderState(s);
-    showToast("Настройки сохранены и применены к Larp");
+    showToast(t("toastSaved"));
   }
 
   async function applyPreset() {
     const s = await pywebview.api.apply_gtx1660s_preset();
     renderState(s);
-    showToast("Применён оптимальный пресет для GTX 1660 Super");
+    showToast(t("toastPreset"));
   }
 
   async function browse(target) {
     const res = await pywebview.api.browse_folder(target);
     if (!res.cancelled && res.state) {
       renderState(res.state);
-      showToast("Путь обновлён");
+      showToast(t("toastPath"));
     }
   }
 
@@ -1146,15 +1204,15 @@
     if (state && state.running) return;
     const res = await pywebview.api.launch_game(collectConfig());
     if (!res.ok) {
-      showToast(res.error || "Ошибка запуска");
+      showToast(res.error || "Launch error");
     } else {
-      showToast("Запускаю GTA VI...");
+      showToast(t("toastLaunching"));
     }
   }
 
   async function stopGame() {
     await pywebview.api.stop_game();
-    showToast("Останавливаю процесс игры...");
+    showToast(t("toastStopping"));
   }
 
   async function checkUpdates() {
@@ -1162,19 +1220,19 @@
     const box = document.getElementById("updateStatus");
     const btn = document.getElementById("btnInstallUpdate");
     btn.style.display = "none";
-    box.textContent = "Проверяю GitHub Releases...";
+    box.textContent = t("updChecking");
     const res = await pywebview.api.check_updates(repo);
     if (!res.ok) {
       box.textContent = res.error;
       return;
     }
     if (res.update_available) {
-      box.textContent = `Доступна новая версия: v${res.latest_version} (у тебя v${res.current_version})\n\nЧто нового:\n${res.notes}`;
+      box.textContent = t("updAvail")(res.latest_version, res.current_version, res.notes);
       if (res.download_url) {
         btn.style.display = "inline-block";
       }
     } else {
-      box.textContent = `У тебя установлена последняя версия (v${res.current_version}). Обновления не требуются.`;
+      box.textContent = t("updUpToDate")(res.current_version);
     }
   }
 
@@ -1185,9 +1243,9 @@
     bar.style.width = "5%";
     const res = await pywebview.api.install_update();
     if (!res.ok) {
-      showToast(res.error || "Ошибка обновления");
+      showToast(res.error || "Update failed");
     } else {
-      showToast(res.message || "Устанавливаю обновление...");
+      showToast(res.message || "Installing update...");
     }
   }
 
@@ -1195,7 +1253,7 @@
     if (state) state.running = !!ev.running;
     updateRunningUI(!!ev.running, state ? (state.paths.larp_ok && state.paths.game_ok) : true);
     if (!ev.running) {
-      showToast("GTA VI закрыта · Discord RPC остановлен");
+      showToast(t("toastClosed"));
     }
   };
 
@@ -1210,7 +1268,7 @@
     if (s.config.auto_check_updates && s.config.github_repo) {
       const upd = await pywebview.api.check_updates(s.config.github_repo);
       if (upd.ok && upd.update_available) {
-        showToast(`Доступно обновление лаунчера v${upd.latest_version}!`);
+        showToast(t("updToastAvail")(upd.latest_version));
       }
     }
   });
