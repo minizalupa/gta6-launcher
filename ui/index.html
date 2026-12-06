@@ -576,6 +576,119 @@
   }
 
   .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Всплывающее уведомление о новой сборке справа сверху на Главной */
+  .update-banner {
+    position: absolute;
+    top: 22px;
+    right: 28px;
+    z-index: 15;
+    width: 310px;
+    padding: 13px 15px;
+    border-radius: 14px;
+    background: rgba(14, 9, 28, 0.88);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 62, 157, 0.55);
+    box-shadow: 0 10px 32px rgba(255, 62, 157, 0.24), 0 4px 18px rgba(0, 0, 0, 0.55);
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    animation: slideInTopRight 0.28s ease;
+  }
+
+  .update-banner.show {
+    display: flex;
+  }
+
+  @keyframes slideInTopRight {
+    from { opacity: 0; transform: translate(14px, -10px); }
+    to { opacity: 1; transform: translate(0, 0); }
+  }
+
+  .ub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .ub-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+
+  .ub-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 10px var(--pink);
+  }
+
+  .ub-close {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 6px;
+  }
+
+  .ub-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+
+  .ub-text {
+    font-size: 13px;
+    color: #efe8ff;
+    line-height: 1.4;
+  }
+
+  .ub-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .ub-btn {
+    flex: 1;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(135deg, #ff2e93, #ff7a45);
+    box-shadow: 0 4px 14px rgba(255, 46, 147, 0.35);
+  }
+
+  .ub-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .ub-btn-sec {
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .ub-btn-sec:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
 </style>
 </head>
 <body>
@@ -617,13 +730,29 @@
           </div>
           <div id="gpuHint">Series S · RT Fallback</div>
           <div id="rpcHint">Discord RPC: On</div>
+          <div id="playtimeSidebar" style="color:var(--cyan); font-weight:600;">⏱ 0m</div>
           <div id="authorHint" style="margin-top:4px; padding-top:6px; border-top:1px solid var(--border); color:#ffb3da; font-weight:600;">Author: @refrakus</div>
         </div>
       </aside>
 
       <main class="content">
         <!-- HOME -->
-        <section class="tab active" id="tab-home">
+        <section class="tab active" id="tab-home" style="position:relative;">
+          <div class="update-banner" id="homeUpdateBanner">
+            <div class="ub-head">
+              <div class="ub-badge">
+                <span class="ub-dot"></span>
+                <span data-i18n="ubTitle">New Build Available</span>
+              </div>
+              <button class="ub-close" onclick="dismissUpdateBanner()" title="Close">✕</button>
+            </div>
+            <div class="ub-text" id="homeUpdateText">Version v1.0.6 is ready to install.</div>
+            <div class="ub-actions">
+              <button class="ub-btn" onclick="openUpdatesTabAndInstall()" data-i18n="ubUpdate">Update Now</button>
+              <button class="ub-btn-sec" onclick="openUpdatesTab()" data-i18n="ubDetails">Details</button>
+            </div>
+          </div>
+
           <div class="hero-header">
             <div class="eyebrow">● VICE CITY · NVIDIA LARP EDITION</div>
             <h1 class="hero-title">GRAND THEFT<br/>AUTO VI</h1>
@@ -682,6 +811,7 @@
             <div class="dock-info">
               <div class="dock-title" id="dockTitle">Ready to launch</div>
               <div class="dock-meta" id="dockMeta">1664×936 · 30 FPS · Textures: 1 level down · RT Fallback: On</div>
+              <div class="dock-meta" id="dockPlaytime" style="color:var(--cyan); font-weight:700; margin-top:2px;">⏱ Time Played: 0m</div>
             </div>
             <div class="play-actions">
               <button class="btn-danger" id="btnStop" style="display:none" onclick="stopGame()" data-i18n="btnStop">Stop</button>
@@ -982,6 +1112,19 @@ Click "Check for Updates" to check for a newer version.</div>
       rtBannerDesc: "Download the patched Larp runtime (GTX 1660 Super fix + FSR/D3D12) in 1 click.",
       btnDlRuntime: "Download / Update Larp Runtime",
       rtInstalledToast: "NVIDIA Larp Runtime installed!",
+      ubTitle: "New Build Available",
+      ubText: (v) => `New launcher build v${v} is available.`,
+      ubUpdate: "Update Now",
+      ubDetails: "Details",
+      playtimeLabel: "Time Played",
+      fmtPlaytime: (sec) => {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h}h ${m}m`;
+        if (m > 0) return `${m}m`;
+        return s > 0 ? `< 1m` : `0m`;
+      },
     },
     ru: {
       navHome: "Главная",
@@ -1062,6 +1205,19 @@ Click "Check for Updates" to check for a newer version.</div>
       rtBannerDesc: "Скачай пропатченный Larp (фикс GTX 1660 Super + FSR/D3D12) в 1 клик.",
       btnDlRuntime: "Скачать / обновить Larp Runtime",
       rtInstalledToast: "NVIDIA Larp Runtime установлен!",
+      ubTitle: "Доступна новая сборка",
+      ubText: (v) => `Вышла новая сборка лаунчера v${v}.`,
+      ubUpdate: "Обновить",
+      ubDetails: "Подробнее",
+      playtimeLabel: "В игре",
+      fmtPlaytime: (sec) => {
+        const s = Math.max(0, Math.floor(sec || 0));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        if (h > 0) return `${h} ч ${m} мин`;
+        if (m > 0) return `${m} мин`;
+        return s > 0 ? `< 1 мин` : `0 мин`;
+      },
     }
   };
 
@@ -1072,12 +1228,54 @@ Click "Check for Updates" to check for a newer version.</div>
     return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
   }
 
+  let latestAvailableVer = null;
+  let currentPlayTimeSec = 0;
+
+  function renderPlayTime(sec) {
+    currentPlayTimeSec = Math.max(0, Number(sec || 0));
+    const formatted = t("fmtPlaytime")(currentPlayTimeSec);
+    const label = t("playtimeLabel");
+    const elSide = document.getElementById("playtimeSidebar");
+    const elDock = document.getElementById("dockPlaytime");
+    if (elSide) elSide.textContent = `⏱ ${label}: ${formatted}`;
+    if (elDock) elDock.textContent = `⏱ ${label}: ${formatted}`;
+  }
+
+  function showHomeUpdateBanner(ver) {
+    latestAvailableVer = ver;
+    const banner = document.getElementById("homeUpdateBanner");
+    const txt = document.getElementById("homeUpdateText");
+    if (banner && txt) {
+      txt.textContent = t("ubText")(ver);
+      banner.classList.add("show");
+    }
+  }
+
+  function dismissUpdateBanner() {
+    const banner = document.getElementById("homeUpdateBanner");
+    if (banner) banner.classList.remove("show");
+  }
+
+  function openUpdatesTab() {
+    const navBtn = document.querySelector('.nav-btn[data-tab="updates"]');
+    switchTab("updates", navBtn);
+  }
+
+  function openUpdatesTabAndInstall() {
+    openUpdatesTab();
+    installUpdate(null);
+  }
+
   function applyTranslations() {
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.getAttribute("data-i18n");
       if (typeof t(k) === "string") el.textContent = t(k);
     });
+    if (latestAvailableVer) {
+      const txt = document.getElementById("homeUpdateText");
+      if (txt) txt.textContent = t("ubText")(latestAvailableVer);
+    }
     if (state) {
       document.getElementById("updateStatus").textContent = t("updDefault")(state.version);
       renderDynamicTexts(state);
@@ -1112,6 +1310,7 @@ Click "Check for Updates" to check for a newer version.</div>
       `${c.resolution} · ${c.frame_rate} FPS · ${t("textures")}: ${c.texture_detail} · RT Fallback: ${c.rt_no_rayquery ? t("on") : t("off")}`;
     document.getElementById("rpcHint").textContent = `Discord RPC: ${c.discord_rpc ? t("on") : t("off")}`;
     document.getElementById("authorHint").textContent = t("authorLabel");
+    renderPlayTime(s.play_time_seconds ?? currentPlayTimeSec);
     document.getElementById("gpuHint").textContent =
       `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
 
@@ -1314,8 +1513,10 @@ Click "Check for Updates" to check for a newer version.</div>
       if (res.download_url) {
         btn.style.display = "inline-block";
       }
+      showHomeUpdateBanner(res.latest_version);
     } else {
       box.textContent = t("updUpToDate")(res.current_version);
+      dismissUpdateBanner();
     }
   }
 
@@ -1337,6 +1538,13 @@ Click "Check for Updates" to check for a newer version.</div>
       showToast(res.message || "Installing update...");
     }
   }
+
+  window.onPlayTime = function(ev) {
+    if (ev && typeof ev.seconds === "number") {
+      if (state) state.play_time_seconds = ev.seconds;
+      renderPlayTime(ev.seconds);
+    }
+  };
 
   window.onGameStatus = function(ev) {
     if (state) state.running = !!ev.running;
@@ -1401,6 +1609,7 @@ Click "Check for Updates" to check for a newer version.</div>
         if (upd.update_available) {
           document.getElementById("updateStatus").textContent = t("updAvail")(upd.latest_version, upd.current_version, upd.notes);
           if (upd.download_url) document.getElementById("btnInstallUpdate").style.display = "inline-block";
+          showHomeUpdateBanner(upd.latest_version);
           showToast(t("updToastAvail")(upd.latest_version));
         } else {
           document.getElementById("updateStatus").textContent = t("updUpToDate")(upd.current_version);

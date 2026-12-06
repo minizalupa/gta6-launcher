@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use tao::dpi::LogicalSize;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy};
@@ -28,8 +28,10 @@ use wry::WebViewBuilder;
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 const INDEX_HTML: &[u8] = include_bytes!("../../ui/index.html");
+const SPLASH_HTML: &[u8] = include_bytes!("../../ui/splash.html");
 const HERO_JPG: &[u8] = include_bytes!("../../assets/hero.jpg");
 const ICON_PNG: &[u8] = include_bytes!("../../assets/icon.png");
+const ICON_ICO: &[u8] = include_bytes!("../../assets/icon.ico");
 
 #[derive(Debug)]
 enum UserEvent {
@@ -37,6 +39,8 @@ enum UserEvent {
     DragWindow,
     MinimizeWindow,
     CloseWindow,
+    ShowSplash,
+    CloseSplash,
 }
 
 #[derive(Deserialize)]
@@ -51,6 +55,7 @@ struct AppState {
     cfg: Mutex<LauncherConfig>,
     rpc: DiscordRpcManager,
     game_proc: Mutex<Option<Child>>,
+    session_start: Mutex<Option<Instant>>,
     last_update: Mutex<Option<UpdateCheckResult>>,
 }
 
@@ -60,8 +65,43 @@ impl AppState {
             cfg: Mutex::new(load_config()),
             rpc: DiscordRpcManager::new(),
             game_proc: Mutex::new(None),
+            session_start: Mutex::new(None),
             last_update: Mutex::new(None),
         }
+    }
+
+    fn current_play_time_seconds(&self) -> u64 {
+        let base = self.cfg.lock().unwrap().play_time_seconds;
+        let extra = self
+            .session_start
+            .lock()
+            .unwrap()
+            .map(|t| t.elapsed().as_secs())
+            .unwrap_or(0);
+        base.saturating_add(extra)
+    }
+
+    fn flush_play_time(&self, clear_session: bool) -> u64 {
+        let mut s_guard = self.session_start.lock().unwrap();
+        let elapsed = if let Some(start) = *s_guard {
+            let e = start.elapsed().as_secs();
+            if clear_session {
+                *s_guard = None;
+            } else if e > 0 {
+                *s_guard = Some(Instant::now());
+            }
+            e
+        } else {
+            0
+        };
+        drop(s_guard);
+
+        let mut cfg = self.cfg.lock().unwrap();
+        if elapsed > 0 {
+            cfg.play_time_seconds = cfg.play_time_seconds.saturating_add(elapsed);
+            save_config(&cfg);
+        }
+        cfg.play_time_seconds
     }
 
     fn is_game_running(&self) -> bool {
@@ -88,6 +128,7 @@ impl AppState {
             "paths": paths,
             "running": running,
             "rpc_connected": self.rpc.is_connected(),
+            "play_time_seconds": self.current_play_time_seconds(),
         })
     }
 }
@@ -123,6 +164,7 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
             return;
         }
         "close_window" => {
+            state.flush_play_time(true);
             state.rpc.stop();
             let _ = proxy.send_event(UserEvent::CloseWindow);
             resolve_js(&proxy, msg.id, true, Value::Null);
@@ -137,7 +179,10 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
 
             "save_settings" => {
                 if let Some(v) = msg.args.first() {
-                    if let Ok(new_cfg) = serde_json::from_value::<LauncherConfig>(v.clone()) {
+                    if let Ok(mut new_cfg) = serde_json::from_value::<LauncherConfig>(v.clone()) {
+                        // Preserve tracked playtime from Rust state
+                        let saved_time = state.cfg.lock().unwrap().play_time_seconds;
+                        new_cfg.play_time_seconds = saved_time;
                         save_config(&new_cfg);
                         sync_larp_files(&new_cfg);
                         *state.cfg.lock().unwrap() = new_cfg;
@@ -188,7 +233,9 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
 
             "launch_game" => {
                 if let Some(v) = msg.args.first() {
-                    if let Ok(new_cfg) = serde_json::from_value::<LauncherConfig>(v.clone()) {
+                    if let Ok(mut new_cfg) = serde_json::from_value::<LauncherConfig>(v.clone()) {
+                        let saved_time = state.cfg.lock().unwrap().play_time_seconds;
+                        new_cfg.play_time_seconds = saved_time;
                         save_config(&new_cfg);
                         *state.cfg.lock().unwrap() = new_cfg;
                     }
@@ -241,6 +288,12 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         cmd.env("LARP_PIPELINE_WAIT_MS", cfg.pipeline_wait_ms.to_string());
                         cmd.env("LARP_HIGHLIGHT_COMPRESS", format!("{:.2}", cfg.highlight_compress));
                         cmd.env("LARP_SHADOW_LIFT", format!("{:.2}", cfg.shadow_lift));
+                        cmd.env("LARP_WINDOW_TITLE", "Grand Theft Auto VI");
+                        let icon_file = bin_dir.join("icon.ico");
+                        if !icon_file.is_file() {
+                            let _ = fs::write(&icon_file, ICON_ICO);
+                        }
+                        cmd.env("LARP_WINDOW_ICON", &icon_file);
                         if cfg.rt_no_rayquery {
                             cmd.env("LARP_RT_NO_RAYQUERY", "1");
                         }
@@ -268,21 +321,58 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         match cmd.spawn() {
                             Ok(child) => {
                                 *state.game_proc.lock().unwrap() = Some(child);
+                                *state.session_start.lock().unwrap() = Some(Instant::now());
                                 if cfg.discord_rpc {
                                     state.rpc.start();
                                 }
+                                let _ = proxy.send_event(UserEvent::ShowSplash);
                                 emit_js(&proxy, "onGameStatus", json!({ "running": true, "rpc": cfg.discord_rpc }));
 
-                                // Watcher thread: wait for game exit & stop RPC
+                                // Splash watcher: close HD splash as soon as larp starts presenting frames (or max 28s)
+                                let px_splash = proxy.clone();
+                                let st_splash = Arc::clone(&state);
+                                let log_watch = log_path.clone();
+                                thread::spawn(move || {
+                                    let started = Instant::now();
+                                    loop {
+                                        thread::sleep(Duration::from_millis(400));
+                                        if !st_splash.is_game_running() || started.elapsed() >= Duration::from_secs(28) {
+                                            let _ = px_splash.send_event(UserEvent::CloseSplash);
+                                            break;
+                                        }
+                                        if let Ok(txt) = fs::read_to_string(&log_watch) {
+                                            if txt.contains(" fps, ") {
+                                                thread::sleep(Duration::from_millis(600));
+                                                let _ = px_splash.send_event(UserEvent::CloseSplash);
+                                                break;
+                                            }
+                                        }
+                                    }
+                                });
+
+                                // Watcher thread: wait for game exit, update playtime & stop RPC
                                 let st_watch = Arc::clone(&state);
                                 let px_watch = proxy.clone();
                                 thread::spawn(move || {
+                                    let mut ticks: u32 = 0;
                                     loop {
                                         thread::sleep(Duration::from_millis(500));
+                                        ticks = ticks.wrapping_add(1);
                                         if !st_watch.is_game_running() {
+                                            let total = st_watch.flush_play_time(true);
                                             st_watch.rpc.stop();
+                                            let _ = px_watch.send_event(UserEvent::CloseSplash);
+                                            emit_js(&px_watch, "onPlayTime", json!({ "seconds": total }));
                                             emit_js(&px_watch, "onGameStatus", json!({ "running": false, "rpc": false }));
                                             break;
+                                        }
+                                        // Update UI every 5s and save checkpoint every 30s
+                                        if ticks % 60 == 0 {
+                                            let total = st_watch.flush_play_time(false);
+                                            emit_js(&px_watch, "onPlayTime", json!({ "seconds": total }));
+                                        } else if ticks % 10 == 0 {
+                                            let total = st_watch.current_play_time_seconds();
+                                            emit_js(&px_watch, "onPlayTime", json!({ "seconds": total }));
                                         }
                                     }
                                 });
@@ -298,7 +388,9 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                 if let Some(mut child) = state.game_proc.lock().unwrap().take() {
                     let _ = child.kill();
                 }
+                let total = state.flush_play_time(true);
                 state.rpc.stop();
+                emit_js(&proxy, "onPlayTime", json!({ "seconds": total }));
                 emit_js(&proxy, "onGameStatus", json!({ "running": false, "rpc": false }));
                 json!({ "ok": true })
             }
@@ -450,15 +542,26 @@ fn main() {
         .build(&window)
         .expect("Failed to initialize WebView2");
 
-    event_loop.run(move |event, _, control_flow| {
+    let main_window_id = window.id();
+    let mut splash_holder: Option<(tao::window::Window, wry::WebView)> = None;
+    let proxy_loop = proxy.clone();
+
+    event_loop.run(move |event, elwt, control_flow| {
         *control_flow = ControlFlow::Wait;
         match event {
             Event::WindowEvent {
+                window_id,
                 event: WindowEvent::CloseRequested,
                 ..
             } => {
-                state.rpc.stop();
-                *control_flow = ControlFlow::Exit;
+                if window_id == main_window_id {
+                    splash_holder = None;
+                    state.flush_play_time(true);
+                    state.rpc.stop();
+                    *control_flow = ControlFlow::Exit;
+                } else {
+                    splash_holder = None;
+                }
             }
             Event::UserEvent(UserEvent::EvalJs(script)) => {
                 let _ = webview.evaluate_script(&script);
@@ -470,8 +573,56 @@ fn main() {
                 window.set_minimized(true);
             }
             Event::UserEvent(UserEvent::CloseWindow) => {
+                splash_holder = None;
                 state.rpc.stop();
                 *control_flow = ControlFlow::Exit;
+            }
+            Event::UserEvent(UserEvent::ShowSplash) => {
+                if splash_holder.is_none() {
+                    let mut swb = WindowBuilder::new()
+                        .with_title("Grand Theft Auto VI")
+                        .with_inner_size(LogicalSize::new(1120.0, 630.0))
+                        .with_decorations(false)
+                        .with_resizable(false)
+                        .with_always_on_top(true);
+                    if let Some(ico) = load_window_icon() {
+                        swb = swb.with_window_icon(Some(ico));
+                    }
+                    if let Ok(sw) = swb.build(elwt) {
+                        // Center on primary monitor
+                        if let Some(mon) = sw.current_monitor().or_else(|| sw.primary_monitor()) {
+                            let ms = mon.size();
+                            let mp = mon.position();
+                            let ws = sw.outer_size();
+                            let cx = mp.x + ((ms.width as i32 - ws.width as i32) / 2).max(0);
+                            let cy = mp.y + ((ms.height as i32 - ws.height as i32) / 2).max(0);
+                            sw.set_outer_position(tao::dpi::PhysicalPosition::new(cx, cy));
+                        }
+                        let px_close = proxy_loop.clone();
+                        if let Ok(swv) = WebViewBuilder::new()
+                            .with_custom_protocol("gta6splash".into(), |_id, req| {
+                                let (bytes, mime): (&[u8], &str) = match req.uri().path() {
+                                    "/assets/hero.jpg" => (HERO_JPG, "image/jpeg"),
+                                    _ => (SPLASH_HTML, "text/html; charset=utf-8"),
+                                };
+                                Response::builder()
+                                    .header("Content-Type", mime)
+                                    .body(std::borrow::Cow::Borrowed(bytes))
+                                    .unwrap()
+                            })
+                            .with_ipc_handler(move |_| {
+                                let _ = px_close.send_event(UserEvent::CloseSplash);
+                            })
+                            .with_url("http://gta6splash.localhost/ui/splash.html")
+                            .build(&sw)
+                        {
+                            splash_holder = Some((sw, swv));
+                        }
+                    }
+                }
+            }
+            Event::UserEvent(UserEvent::CloseSplash) => {
+                splash_holder = None;
             }
             _ => {}
         }

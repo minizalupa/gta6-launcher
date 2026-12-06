@@ -15,7 +15,7 @@ New-Item -ItemType Directory -Force (Join-Path $stage 'bin') | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $root 'dist') | Out-Null
 
 # Clean runtime files only
-$binFiles = @('larp.exe', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')
+$binFiles = @('larp.exe', 'icon.ico', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')
 foreach ($f in $binFiles) {
     $p = Join-Path $src "bin\$f"
     if (Test-Path $p) { Copy-Item $p (Join-Path $stage "bin\$f") -Force }

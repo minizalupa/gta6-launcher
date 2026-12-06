@@ -29,6 +29,7 @@ pub struct LauncherConfig {
     pub motion_blur: String,
     pub github_repo: String,
     pub auto_check_updates: bool,
+    pub play_time_seconds: u64,
 }
 
 impl Default for LauncherConfig {
@@ -52,6 +53,7 @@ impl Default for LauncherConfig {
             motion_blur: "off".to_string(),
             github_repo: DEFAULT_GITHUB_REPO.to_string(),
             auto_check_updates: true,
+            play_time_seconds: 0,
         }
     }
 }
