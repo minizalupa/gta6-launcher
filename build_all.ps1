@@ -1,64 +1,44 @@
-# Сборка GTA6Launcher.exe и установщика GTA6Launcher_Setup.exe
+# Native Rust build for GTA6Launcher.exe and GTA6Launcher_Setup.exe (zero PyInstaller!)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+$nativeDir = Join-Path $root 'native'
+$distDir = Join-Path $root 'dist'
+$payload = Join-Path $root 'payload.zip'
+
 Set-Location $root
+New-Item -ItemType Directory -Force $distDir | Out-Null
 
 Stop-Process -Name 'GTA6Launcher', 'GTA6Launcher_Setup' -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 400
 
-$excludes = @(
-    '--exclude-module', 'PyQt5',
-    '--exclude-module', 'PyQt6',
-    '--exclude-module', 'PySide2',
-    '--exclude-module', 'PySide6',
-    '--exclude-module', 'qtpy',
-    '--exclude-module', 'gi',
-    '--exclude-module', 'gtk',
-    '--exclude-module', 'wx',
-    '--exclude-module', 'tkinter',
-    '--exclude-module', 'matplotlib',
-    '--exclude-module', 'numpy',
-    '--exclude-module', 'scipy',
-    '--exclude-module', 'pandas',
-    '--exclude-module', 'PIL'
-)
+# Ensure payload.zip exists as placeholder before building GTA6Launcher (required by include_bytes! in setup_main.rs)
+if (-not (Test-Path $payload)) {
+    Compress-Archive -Path (Join-Path $root 'assets\icon.ico') -DestinationPath $payload -Force
+}
 
-Write-Host "=== [1/3] Building GTA6Launcher.exe ===" -ForegroundColor Cyan
-pyinstaller --noconfirm --clean --onefile --windowed `
-    --name "GTA6Launcher" `
-    --icon "$root\assets\icon.ico" `
-    --add-data "$root\ui\index.html;ui" `
-    --add-data "$root\assets\hero.jpg;assets" `
-    --add-data "$root\assets\icon.png;assets" `
-    --add-data "$root\assets\icon.ico;assets" `
-    --hidden-import "pypresence" `
-    @excludes `
-    "$root\launcher.py"
+Write-Host "=== [1/3] Compiling native Rust GTA6Launcher.exe ===" -ForegroundColor Cyan
+Push-Location $nativeDir
+cargo build --release --bin GTA6Launcher
+if ($LASTEXITCODE -ne 0) { Pop-Location; throw "Failed to build GTA6Launcher.exe" }
+Pop-Location
 
-if ($LASTEXITCODE -ne 0) { throw "Failed to build GTA6Launcher.exe" }
+Copy-Item (Join-Path $nativeDir 'target\release\GTA6Launcher.exe') (Join-Path $distDir 'GTA6Launcher.exe') -Force
 
 Write-Host "=== [2/3] Packing payload.zip ===" -ForegroundColor Cyan
-$payload = Join-Path $root 'payload.zip'
 if (Test-Path $payload) { Remove-Item $payload -Force }
 Compress-Archive -Path @(
-    (Join-Path $root 'dist\GTA6Launcher.exe'),
+    (Join-Path $distDir 'GTA6Launcher.exe'),
     (Join-Path $root 'assets\icon.ico')
-) -DestinationPath $payload -Force
+) -DestinationPath $payload -CompressionLevel Optimal -Force
 
-Write-Host "=== [3/3] Building GTA6Launcher_Setup.exe ===" -ForegroundColor Cyan
-pyinstaller --noconfirm --clean --onefile --windowed `
-    --name "GTA6Launcher_Setup" `
-    --icon "$root\assets\icon.ico" `
-    --add-data "$root\ui\installer.html;ui" `
-    --add-data "$root\assets\hero.jpg;assets" `
-    --add-data "$root\assets\icon.png;assets" `
-    --add-data "$root\assets\icon.ico;assets" `
-    --add-data "$payload;." `
-    @excludes `
-    "$root\installer.py"
+Write-Host "=== [3/3] Compiling native Rust GTA6Launcher_Setup.exe ===" -ForegroundColor Cyan
+Push-Location $nativeDir
+cargo build --release --bin GTA6Launcher_Setup
+if ($LASTEXITCODE -ne 0) { Pop-Location; throw "Failed to build GTA6Launcher_Setup.exe" }
+Pop-Location
 
-if ($LASTEXITCODE -ne 0) { throw "Failed to build GTA6Launcher_Setup.exe" }
+Copy-Item (Join-Path $nativeDir 'target\release\GTA6Launcher_Setup.exe') (Join-Path $distDir 'GTA6Launcher_Setup.exe') -Force
 
 Write-Host ""
-Write-Host "DONE!" -ForegroundColor Green
-Get-ChildItem "$root\dist\*.exe" | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB, 2)}}, LastWriteTime
+Write-Host "DONE (Native Rust)!" -ForegroundColor Green
+Get-ChildItem "$distDir\*.exe" | Select-Object Name, @{N='SizeMB';E={[math]::Round($_.Length/1MB, 2)}}, LastWriteTime
