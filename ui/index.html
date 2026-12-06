@@ -823,8 +823,12 @@
         <!-- GRAPHICS -->
         <section class="tab" id="tab-graphics">
           <div class="section-head">
-            <h2 class="section-title" data-i18n="gfxTitle">Graphics Settings</h2>
+            <div>
+              <h2 class="section-title" data-i18n="gfxTitle">Graphics Settings</h2>
+              <div id="detectedGpuLine" style="font-size:12px; color:var(--cyan); margin-top:4px; font-weight:600;"></div>
+            </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn-sec" style="border-color: var(--cyan);" onclick="applyAutoDetect()" data-i18n="btnAutoDetect">Auto-Detect PC</button>
               <button class="btn-sec" onclick="applyPreset1650()" data-i18n="btnPreset1650">GTX 1650 (4 GB)</button>
               <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super (6 GB)</button>
               <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
@@ -1048,6 +1052,7 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlay: "PLAY",
       btnPlaying: "RUNNING...",
       gfxTitle: "Graphics Settings",
+      btnAutoDetect: "Auto-Detect PC",
       btnPreset: "GTX 1660 Super (6 GB)",
       btnPreset1650: "GTX 1650 (4 GB)",
       btnSave: "Save",
@@ -1101,6 +1106,8 @@ Click "Check for Updates" to check for a newer version.</div>
       toastSaved: "Settings saved & synced with Larp",
       toastPreset: "GTX 1660 Super (6 GB) preset applied",
       toastPreset1650: "GTX 1650 (4 GB) preset applied",
+      toastAutoDetect: (g) => `Auto-configured for ${g}`,
+      gpuDetectedPrefix: "Detected GPU",
       toastPath: "Path updated",
       toastLaunching: "Launching GTA VI...",
       toastStopping: "Stopping game process...",
@@ -1144,6 +1151,7 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlay: "ИГРАТЬ",
       btnPlaying: "В ИГРЕ...",
       gfxTitle: "Настройки графики",
+      btnAutoDetect: "Автоопределение ПК",
       btnPreset: "GTX 1660 Super (6 ГБ)",
       btnPreset1650: "GTX 1650 (4 ГБ)",
       btnSave: "Сохранить",
@@ -1197,6 +1205,8 @@ Click "Check for Updates" to check for a newer version.</div>
       toastSaved: "Настройки сохранены и применены к Larp",
       toastPreset: "Применён пресет для GTX 1660 Super (6 ГБ)",
       toastPreset1650: "Применён пресет для GTX 1650 (4 ГБ)",
+      toastAutoDetect: (g) => `Графика настроена под ${g}`,
+      gpuDetectedPrefix: "Видеокарта",
       toastPath: "Путь обновлён",
       toastLaunching: "Запускаю GTA VI...",
       toastStopping: "Останавливаю процесс игры...",
@@ -1337,6 +1347,12 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("rpcHint").textContent = `Discord RPC: ${c.discord_rpc ? t("on") : t("off")}`;
     document.getElementById("authorHint").textContent = t("authorLabel");
     renderPlayTime(s.play_time_seconds ?? currentPlayTimeSec);
+    const gpuLine = document.getElementById("detectedGpuLine");
+    if (gpuLine && s.gpu && s.gpu.name) {
+      const gb = (Number(s.gpu.vram_mb || 0) / 1024).toFixed(1);
+      const rtStr = s.gpu.supports_dxr11 ? "DXR 1.1" : "DXR 1.0";
+      gpuLine.textContent = `${t("gpuDetectedPrefix")}: ${s.gpu.name} (${gb} GB VRAM · ${rtStr})`;
+    }
     document.getElementById("gpuHint").textContent =
       `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
 
@@ -1454,6 +1470,13 @@ Click "Check for Updates" to check for a newer version.</div>
     const s = await pywebview.api.save_settings(collectConfig());
     renderState(s);
     showToast(t("toastSaved"));
+  }
+
+  async function applyAutoDetect() {
+    const s = await pywebview.api.apply_auto_detect();
+    renderState(s);
+    const gname = (s.gpu && s.gpu.name) ? s.gpu.name : "GPU";
+    showToast(t("toastAutoDetect")(gname));
   }
 
   async function applyPreset() {

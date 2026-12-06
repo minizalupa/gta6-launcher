@@ -1182,7 +1182,7 @@ dependencies = [
 
 [[package]]
 name = "gta6-launcher"
-version = "1.0.8"
+version = "1.0.9"
 dependencies = [
  "discord-rich-presence",
  "image",
@@ -1191,6 +1191,7 @@ dependencies = [
  "serde_json",
  "tao",
  "ureq",
+ "windows",
  "winreg",
  "winresource",
  "wry",

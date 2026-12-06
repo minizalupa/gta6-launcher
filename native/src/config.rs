@@ -2,8 +2,72 @@ use serde::{Deserialize, Serialize};
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+use windows::Win32::Graphics::Dxgi::{CreateDXGIFactory1, IDXGIFactory1, DXGI_ADAPTER_FLAG_SOFTWARE};
 
 use crate::common::DEFAULT_GITHUB_REPO;
+
+#[derive(Debug, Clone, Serialize)]
+pub struct GpuInfo {
+    pub name: String,
+    pub vram_mb: u64,
+    pub is_nvidia: bool,
+    pub supports_dxr11: bool,
+    pub tier_label: String,
+}
+
+pub fn detect_primary_gpu() -> GpuInfo {
+    let mut best_name = String::from("Unknown GPU");
+    let mut best_vram: u64 = 0;
+
+    unsafe {
+        if let Ok(factory) = CreateDXGIFactory1::<IDXGIFactory1>() {
+            let mut idx = 0u32;
+            while let Ok(adapter) = factory.EnumAdapters1(idx) {
+                idx += 1;
+                if let Ok(desc) = adapter.GetDesc1() {
+                    if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE.0 as u32) != 0 {
+                        continue;
+                    }
+                    let vram = desc.DedicatedVideoMemory as u64;
+                    let len = desc.Description.iter().position(|&c| c == 0).unwrap_or(desc.Description.len());
+                    let name = String::from_utf16_lossy(&desc.Description[..len]).trim().to_string();
+                    if vram > best_vram || (best_vram == 0 && !name.is_empty()) {
+                        best_vram = vram;
+                        best_name = name;
+                    }
+                }
+            }
+        }
+    }
+
+    let vram_mb = best_vram / (1024 * 1024);
+    let low = best_name.to_ascii_lowercase();
+    let is_nvidia = low.contains("nvidia") || low.contains("geforce") || low.contains("rtx") || low.contains("gtx");
+    // RTX 20/30/40/50 & Radeon RX 6000/7000/9000 & Intel Arc support DXR 1.1 inline RayQuery
+    let supports_dxr11 = low.contains("rtx")
+        || low.contains("rx 6")
+        || low.contains("rx 7")
+        || low.contains("rx 9")
+        || low.contains("arc ");
+
+    let tier_label = if vram_mb <= 4600 {
+        "Low VRAM (≤4 GB)".to_string()
+    } else if vram_mb <= 6600 {
+        "Mid VRAM (6 GB)".to_string()
+    } else if vram_mb <= 10500 {
+        "High VRAM (8 GB)".to_string()
+    } else {
+        "Ultra VRAM (12+ GB)".to_string()
+    };
+
+    GpuInfo {
+        name: best_name,
+        vram_mb,
+        is_nvidia,
+        supports_dxr11,
+        tier_label,
+    }
+}
 
 pub const DEFAULT_LARP_DIR: &str = r"C:\GTA6_Emu\larp-runtime\x\Larp";
 pub const DEFAULT_GAME_DIR: &str = r"C:\Users\USER\Downloads\GTA 6 WORK FOLDER";
@@ -42,13 +106,13 @@ impl Default for LauncherConfig {
             skip_intro: true,
             discord_rpc: true,
             rt_no_rayquery: true,
-            highlight_compress: 0.60,
-            shadow_lift: 0.45,
+            highlight_compress: 0.35,
+            shadow_lift: 0.15,
             pipeline_wait_ms: 8,
             frame_rate: "30".to_string(),
             stream_budget: "2100".to_string(),
-            resolution: "1664x936".to_string(),
-            texture_detail: "1 level down".to_string(),
+            resolution: "default".to_string(),
+            texture_detail: "default".to_string(),
             reflex: "boost".to_string(),
             motion_blur: "off".to_string(),
             github_repo: DEFAULT_GITHUB_REPO.to_string(),
@@ -63,13 +127,13 @@ impl LauncherConfig {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
         self.rt_no_rayquery = true;
-        self.highlight_compress = 0.60;
-        self.shadow_lift = 0.45;
+        self.highlight_compress = 0.35;
+        self.shadow_lift = 0.15;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
         self.stream_budget = "2100".to_string();
-        self.resolution = "1664x936".to_string();
-        self.texture_detail = "1 level down".to_string();
+        self.resolution = "default".to_string();
+        self.texture_detail = "default".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
     }
@@ -78,15 +142,58 @@ impl LauncherConfig {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
         self.rt_no_rayquery = true;
-        self.highlight_compress = 0.60;
-        self.shadow_lift = 0.45;
+        self.highlight_compress = 0.35;
+        self.shadow_lift = 0.15;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
         self.stream_budget = "1600".to_string();
         self.resolution = "1280x720".to_string();
-        self.texture_detail = "2 levels down".to_string();
+        self.texture_detail = "1 level down".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
+    }
+
+    pub fn apply_auto_detect(&mut self, gpu: &GpuInfo) {
+        self.skip_intro = true;
+        self.pipeline_wait_ms = 8;
+        self.motion_blur = "off".to_string();
+        self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
+
+        if gpu.supports_dxr11 {
+            self.rt_no_rayquery = false;
+            self.highlight_compress = 0.0;
+            self.shadow_lift = 0.0;
+        } else {
+            self.rt_no_rayquery = true;
+            self.highlight_compress = 0.35;
+            self.shadow_lift = 0.15;
+        }
+
+        if gpu.vram_mb <= 4600 {
+            self.console_profile = "series-s".to_string();
+            self.resolution = "1280x720".to_string();
+            self.texture_detail = "1 level down".to_string();
+            self.stream_budget = "1600".to_string();
+            self.frame_rate = "30".to_string();
+        } else if gpu.vram_mb <= 6600 {
+            self.console_profile = "series-s".to_string();
+            self.resolution = "default".to_string();
+            self.texture_detail = "default".to_string();
+            self.stream_budget = "2100".to_string();
+            self.frame_rate = "30".to_string();
+        } else if gpu.vram_mb <= 10500 {
+            self.console_profile = "series-s".to_string();
+            self.resolution = "1920x1080".to_string();
+            self.texture_detail = "default".to_string();
+            self.stream_budget = "3400".to_string();
+            self.frame_rate = "60".to_string();
+        } else {
+            self.console_profile = "series-x".to_string();
+            self.resolution = "default".to_string();
+            self.texture_detail = "full".to_string();
+            self.stream_budget = "5000".to_string();
+            self.frame_rate = "60".to_string();
+        }
     }
 }
 
@@ -130,6 +237,10 @@ pub fn load_config() -> LauncherConfig {
     }
     let mut cfg = LauncherConfig::default();
     cfg.game_dir = detect_game_dir(&cfg.larp_dir);
+    let gpu = detect_primary_gpu();
+    if gpu.vram_mb > 0 {
+        cfg.apply_auto_detect(&gpu);
+    }
     cfg
 }
 

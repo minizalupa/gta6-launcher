@@ -1,6 +1,6 @@
 [package]
 name = "gta6-launcher"
-version = "1.0.8"
+version = "1.0.9"
 edition = "2021"
 
 [[bin]]
@@ -22,6 +22,7 @@ zip = { version = "2", default-features = false, features = ["deflate"] }
 discord-rich-presence = "0.2"
 winreg = "0.52"
 image = { version = "0.25", default-features = false, features = ["png"] }
+windows = { version = "0.58", features = ["Win32_Graphics_Dxgi"] }
 
 [build-dependencies]
 winresource = "0.1"

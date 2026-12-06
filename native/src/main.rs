@@ -6,7 +6,7 @@ mod rpc;
 mod updater;
 
 use common::{APP_NAME, APP_VERSION, DEFAULT_GITHUB_REPO, IPC_BRIDGE_JS};
-use config::{load_config, save_config, sync_larp_files, validate_paths, LauncherConfig};
+use config::{detect_primary_gpu, load_config, save_config, sync_larp_files, validate_paths, GpuInfo, LauncherConfig};
 use rpc::DiscordRpcManager;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -53,6 +53,7 @@ struct IpcMessage {
 
 struct AppState {
     cfg: Mutex<LauncherConfig>,
+    gpu: GpuInfo,
     rpc: DiscordRpcManager,
     game_proc: Mutex<Option<Child>>,
     session_start: Mutex<Option<Instant>>,
@@ -63,6 +64,7 @@ impl AppState {
     fn new() -> Self {
         Self {
             cfg: Mutex::new(load_config()),
+            gpu: detect_primary_gpu(),
             rpc: DiscordRpcManager::new(),
             game_proc: Mutex::new(None),
             session_start: Mutex::new(None),
@@ -125,6 +127,7 @@ impl AppState {
             "app_name": APP_NAME,
             "version": APP_VERSION,
             "config": cfg,
+            "gpu": self.gpu,
             "paths": paths,
             "running": running,
             "rpc_connected": self.rpc.is_connected(),
@@ -203,6 +206,15 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
             "apply_gtx1650_preset" => {
                 let mut cfg = state.cfg.lock().unwrap().clone();
                 cfg.apply_gtx1650_preset();
+                save_config(&cfg);
+                sync_larp_files(&cfg);
+                *state.cfg.lock().unwrap() = cfg;
+                state.state_json()
+            }
+
+            "apply_auto_detect" => {
+                let mut cfg = state.cfg.lock().unwrap().clone();
+                cfg.apply_auto_detect(&state.gpu);
                 save_config(&cfg);
                 sync_larp_files(&cfg);
                 *state.cfg.lock().unwrap() = cfg;
