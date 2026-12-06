@@ -617,6 +617,7 @@
           </div>
           <div id="gpuHint">Series S · RT Fallback</div>
           <div id="rpcHint">Discord RPC: On</div>
+          <div id="authorHint" style="margin-top:4px; padding-top:6px; border-top:1px solid var(--border); color:#ffb3da; font-weight:600;">Author: @refrakus</div>
         </div>
       </aside>
 
@@ -959,6 +960,7 @@ Click "Check for Updates" to check for a newer version.</div>
       updDefault: (v) => `Current version: v${v}.\nClick "Check" to look for new releases on GitHub.`,
       updToastAvail: (v) => `Launcher update v${v} is available!`,
       toastLang: "Language: English",
+      authorLabel: "Author: @refrakus",
     },
     ru: {
       navHome: "Главная",
@@ -1034,6 +1036,7 @@ Click "Check for Updates" to check for a newer version.</div>
       updDefault: (v) => `Текущая версия: v${v}.\nНажми «Проверить», чтобы найти новые релизы на GitHub.`,
       updToastAvail: (v) => `Доступно обновление лаунчера v${v}!`,
       toastLang: "Язык: Русский",
+      authorLabel: "Автор: @refrakus",
     }
   };
 
@@ -1083,6 +1086,7 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("dockMeta").textContent =
       `${c.resolution} · ${c.frame_rate} FPS · ${t("textures")}: ${c.texture_detail} · RT Fallback: ${c.rt_no_rayquery ? t("on") : t("off")}`;
     document.getElementById("rpcHint").textContent = `Discord RPC: ${c.discord_rpc ? t("on") : t("off")}`;
+    document.getElementById("authorHint").textContent = t("authorLabel");
     document.getElementById("gpuHint").textContent =
       `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
 

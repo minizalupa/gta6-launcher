@@ -1,5 +1,7 @@
 # GTA VI Launcher — NVIDIA Larp Edition
 
+Created by **@refrakus**.
+
 A lightweight desktop launcher UI for configuring and running **Larp** on NVIDIA GPUs (including GTX 16-series / DXR 1.0 cards), featuring quick graphics presets, silent Discord Rich Presence, a standalone Windows installer, and automatic updates via GitHub Releases.
 
 ## Legal & Anti-Piracy Notice
