@@ -19,7 +19,7 @@ from config_manager import (
     validate_paths,
 )
 from discord_rpc import DiscordRPCManager
-from updater import check_github_update, download_and_apply_update
+from updater import check_github_update, download_and_apply_update, download_larp_runtime
 from version import APP_NAME, APP_VERSION, DEFAULT_GITHUB_REPO
 
 
@@ -235,6 +235,30 @@ class LauncherApi:
         res = download_and_apply_update(url, name, progress_cb=on_progress)
         if res.get("ok") and res.get("should_exit"):
             threading.Timer(0.6, self.close_window).start()
+        return res
+
+    def install_larp_runtime(self) -> Dict[str, Any]:
+        if self._is_game_running():
+            return {"ok": False, "error": "Close GTA VI before updating Larp Runtime."}
+
+        cur_dir = Path(str(self._cfg.get("larp_dir") or "").strip())
+        if not str(cur_dir) or (
+            str(cur_dir).lower() == r"c:\gta6_emu\larp-runtime\x\larp" and not cur_dir.exists()
+        ):
+            local_app = os.environ.get("LOCALAPPDATA") or str(Path.home() / "AppData" / "Local")
+            target_dir = Path(local_app) / "GTA6-Launcher" / "Larp"
+        else:
+            target_dir = cur_dir
+
+        def on_prog(pct: int, msg: str) -> None:
+            self._emit_js("onRuntimeProgress", {"percent": pct, "text": msg})
+
+        res = download_larp_runtime(target_dir, DEFAULT_GITHUB_REPO, progress_cb=on_prog)
+        if res.get("ok"):
+            self._cfg["larp_dir"] = str(target_dir)
+            self._cfg = save_config(self._cfg)
+            sync_larp_files(self._cfg)
+            res["state"] = self.get_state()
         return res
 
     def open_folder(self, which: str) -> Dict[str, Any]:

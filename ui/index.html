@@ -664,6 +664,20 @@
             </div>
           </div>
 
+          <!-- Баннер автозагрузки NVIDIA Larp Runtime, если larp.exe ещё не установлен -->
+          <div class="panel" id="homeRuntimeBanner" style="display:none; max-width:640px; border-color: rgba(44, 246, 232, 0.45); margin-bottom:16px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:14px;">
+              <div>
+                <div style="font-size:14px; font-weight:800; color:var(--cyan);" data-i18n="rtBannerTitle">NVIDIA Larp Runtime not installed</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:3px;" id="homeRuntimeText" data-i18n="rtBannerDesc">Download the patched Larp runtime (GTX 1660 Super fix + FSR/D3D12) in 1 click.</div>
+              </div>
+              <button class="btn-sec" id="btnHomeDlRuntime" style="border-color:var(--cyan); color:#fff; white-space:nowrap;" onclick="downloadRuntime()" data-i18n="btnDlRuntime">
+                Download / Update Larp Runtime
+              </button>
+            </div>
+            <div class="progress-wrap" id="homeRtProgWrap"><div class="progress-bar" id="homeRtProgBar"></div></div>
+          </div>
+
           <div class="play-dock">
             <div class="dock-info">
               <div class="dock-title" id="dockTitle">Ready to launch</div>
@@ -810,9 +824,12 @@
               </div>
             </div>
 
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn-sec" id="btnSettingsDlRuntime" style="border-color:var(--cyan);" onclick="downloadRuntime()" data-i18n="btnDlRuntime">Download / Update Larp Runtime</button>
               <button class="btn-sec" onclick="pywebview.api.open_folder('logs')" data-i18n="btnLogs">Open Logs Folder (play.log)</button>
             </div>
+            <div class="progress-wrap" id="setRtProgWrap"><div class="progress-bar" id="setRtProgBar"></div></div>
+            <div id="setRtProgText" style="font-size:12px; color:var(--muted); margin-top:6px; display:none;"></div>
           </div>
 
           <div class="panel">
@@ -961,6 +978,10 @@ Click "Check for Updates" to check for a newer version.</div>
       updToastAvail: (v) => `Launcher update v${v} is available!`,
       toastLang: "Language: English",
       authorLabel: "Author: @refrakus",
+      rtBannerTitle: "NVIDIA Larp Runtime not installed",
+      rtBannerDesc: "Download the patched Larp runtime (GTX 1660 Super fix + FSR/D3D12) in 1 click.",
+      btnDlRuntime: "Download / Update Larp Runtime",
+      rtInstalledToast: "NVIDIA Larp Runtime installed!",
     },
     ru: {
       navHome: "Главная",
@@ -1037,6 +1058,10 @@ Click "Check for Updates" to check for a newer version.</div>
       updToastAvail: (v) => `Доступно обновление лаунчера v${v}!`,
       toastLang: "Язык: Русский",
       authorLabel: "Автор: @refrakus",
+      rtBannerTitle: "NVIDIA Larp Runtime не установлен",
+      rtBannerDesc: "Скачай пропатченный Larp (фикс GTX 1660 Super + FSR/D3D12) в 1 клик.",
+      btnDlRuntime: "Скачать / обновить Larp Runtime",
+      rtInstalledToast: "NVIDIA Larp Runtime установлен!",
     }
   };
 
@@ -1089,6 +1114,9 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("authorHint").textContent = t("authorLabel");
     document.getElementById("gpuHint").textContent =
       `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
+
+    const rtBanner = document.getElementById("homeRuntimeBanner");
+    if (rtBanner) rtBanner.style.display = s.paths.larp_ok ? "none" : "block";
 
     updateRunningUI(s.running, s.paths.larp_ok && s.paths.game_ok);
   }
@@ -1315,6 +1343,46 @@ Click "Check for Updates" to check for a newer version.</div>
     updateRunningUI(!!ev.running, state ? (state.paths.larp_ok && state.paths.game_ok) : true);
     if (!ev.running) {
       showToast(t("toastClosed"));
+    }
+  };
+
+  async function downloadRuntime() {
+    const b1 = document.getElementById("btnHomeDlRuntime");
+    const b2 = document.getElementById("btnSettingsDlRuntime");
+    if (b1) b1.disabled = true;
+    if (b2) b2.disabled = true;
+    document.getElementById("homeRtProgWrap").style.display = "block";
+    document.getElementById("setRtProgWrap").style.display = "block";
+    const stText = document.getElementById("setRtProgText");
+    stText.style.display = "block";
+    stText.textContent = "Starting download...";
+
+    const res = await pywebview.api.install_larp_runtime();
+    if (b1) b1.disabled = false;
+    if (b2) b2.disabled = false;
+    if (res.ok && res.state) {
+      renderState(res.state);
+      showToast(t("rtInstalledToast"));
+      stText.textContent = t("rtInstalledToast");
+    } else {
+      const err = res.error || "Download failed";
+      showToast(err);
+      stText.textContent = err;
+    }
+  }
+
+  window.onRuntimeProgress = function(ev) {
+    const pct = ev.percent || 0;
+    document.getElementById("homeRtProgWrap").style.display = "block";
+    document.getElementById("homeRtProgBar").style.width = pct + "%";
+    document.getElementById("setRtProgWrap").style.display = "block";
+    document.getElementById("setRtProgBar").style.width = pct + "%";
+    const stText = document.getElementById("setRtProgText");
+    stText.style.display = "block";
+    if (ev.text) {
+      stText.textContent = ev.text;
+      const ht = document.getElementById("homeRuntimeText");
+      if (ht) ht.textContent = ev.text;
     }
   };
 
