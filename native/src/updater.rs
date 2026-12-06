@@ -360,3 +360,17 @@ where
     on_progress(100, "NVIDIA Larp Runtime installed!".to_string());
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_live_atom_feed() {
+        let res = check_github_updates(None);
+        println!("OK={} LATEST={} CUR={} AVAIL={} COUNT={} ERR={:?}",
+            res.ok, res.latest_version, res.current_version, res.update_available, res.releases.len(), res.error);
+        assert!(res.ok, "Update check failed: {:?}", res.error);
+        assert!(!res.releases.is_empty(), "No releases parsed from atom feed!");
+    }
+}

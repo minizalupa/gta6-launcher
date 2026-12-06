@@ -42,8 +42,8 @@ impl Default for LauncherConfig {
             skip_intro: true,
             discord_rpc: true,
             rt_no_rayquery: true,
-            highlight_compress: 0.40,
-            shadow_lift: 0.25,
+            highlight_compress: 0.60,
+            shadow_lift: 0.45,
             pipeline_wait_ms: 8,
             frame_rate: "30".to_string(),
             stream_budget: "2100".to_string(),
@@ -63,8 +63,8 @@ impl LauncherConfig {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
         self.rt_no_rayquery = true;
-        self.highlight_compress = 0.40;
-        self.shadow_lift = 0.25;
+        self.highlight_compress = 0.60;
+        self.shadow_lift = 0.45;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
         self.stream_budget = "2100".to_string();
@@ -78,8 +78,8 @@ impl LauncherConfig {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
         self.rt_no_rayquery = true;
-        self.highlight_compress = 0.40;
-        self.shadow_lift = 0.25;
+        self.highlight_compress = 0.60;
+        self.shadow_lift = 0.45;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
         self.stream_budget = "1600".to_string();

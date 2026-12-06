@@ -1,5 +1,5 @@
 pub const APP_NAME: &str = "GTA VI Launcher";
-pub const APP_VERSION: &str = "1.0.7";
+pub const APP_VERSION: &str = "1.0.8";
 pub const DEFAULT_GITHUB_REPO: &str = "minizalupa/gta6-launcher";
 pub const RUNTIME_ASSET_NAME: &str = "LarpRuntime_NVIDIA.zip";
 

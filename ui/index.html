@@ -579,17 +579,17 @@
 
   /* Всплывающее уведомление о новой сборке справа сверху на Главной */
   .update-banner {
-    position: absolute;
-    top: 22px;
-    right: 28px;
-    z-index: 15;
-    width: 310px;
-    padding: 13px 15px;
+    position: fixed;
+    top: 58px;
+    right: 26px;
+    z-index: 95;
+    width: 320px;
+    padding: 14px 16px;
     border-radius: 14px;
-    background: rgba(14, 9, 28, 0.88);
+    background: rgba(14, 9, 28, 0.94);
     backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 62, 157, 0.55);
-    box-shadow: 0 10px 32px rgba(255, 62, 157, 0.24), 0 4px 18px rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 62, 157, 0.72);
+    box-shadow: 0 12px 36px rgba(255, 62, 157, 0.32), 0 6px 22px rgba(0, 0, 0, 0.65);
     display: none;
     flex-direction: column;
     gap: 8px;
@@ -1089,6 +1089,7 @@ Click "Check for Updates" to check for a newer version.</div>
       stSetPaths: "Check Game Paths",
       dockReady: "Ready to launch",
       dockRunning: "GTA VI is running (Discord RPC active)",
+      dockRunningNoRpc: "GTA VI is running",
       dockBadPaths: "Verify Larp & GTA 6 folders in Settings & Paths",
       larpOk: "✓ larp.exe found",
       larpErr: "✕ larp.exe not found",
@@ -1184,6 +1185,7 @@ Click "Check for Updates" to check for a newer version.</div>
       stSetPaths: "Укажи пути к игре",
       dockReady: "Готово к запуску",
       dockRunning: "GTA VI сейчас работает (Discord RPC активен)",
+      dockRunningNoRpc: "GTA VI сейчас работает",
       dockBadPaths: "Проверь папки Larp и GTA 6 во вкладке «Настройки и пути»",
       larpOk: "✓ larp.exe найден",
       larpErr: "✕ larp.exe не найден",
@@ -1234,6 +1236,8 @@ Click "Check for Updates" to check for a newer version.</div>
   }
 
   let latestAvailableVer = null;
+  let updateBannerDismissed = false;
+  let activeTabId = "home";
   let currentPlayTimeSec = 0;
 
   function renderPlayTime(sec) {
@@ -1246,17 +1250,25 @@ Click "Check for Updates" to check for a newer version.</div>
     if (elDock) elDock.textContent = `⏱ ${label}: ${formatted}`;
   }
 
-  function showHomeUpdateBanner(ver) {
+  function showHomeUpdateBanner(ver, force = false) {
+    if (!ver) return;
+    if (latestAvailableVer !== ver) {
+      updateBannerDismissed = false;
+    }
     latestAvailableVer = ver;
+    if (updateBannerDismissed && !force) return;
     const banner = document.getElementById("homeUpdateBanner");
     const txt = document.getElementById("homeUpdateText");
     if (banner && txt) {
       txt.textContent = t("ubText")(ver);
-      banner.classList.add("show");
+      if (activeTabId === "home") {
+        banner.classList.add("show");
+      }
     }
   }
 
   function dismissUpdateBanner() {
+    updateBannerDismissed = true;
     const banner = document.getElementById("homeUpdateBanner");
     if (banner) banner.classList.remove("show");
   }
@@ -1296,10 +1308,19 @@ Click "Check for Updates" to check for a newer version.</div>
   }
 
   function switchTab(id, btn) {
+    activeTabId = id;
     document.querySelectorAll(".tab").forEach(el => el.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
     document.getElementById("tab-" + id).classList.add("active");
     if (btn) btn.classList.add("active");
+    const banner = document.getElementById("homeUpdateBanner");
+    if (banner) {
+      if (id === "home" && latestAvailableVer && !updateBannerDismissed) {
+        banner.classList.add("show");
+      } else {
+        banner.classList.remove("show");
+      }
+    }
   }
 
   function renderDynamicTexts(s) {
@@ -1366,7 +1387,8 @@ Click "Check for Updates" to check for a newer version.</div>
     dot.className = "dot";
     if (running) {
       st.textContent = t("stRunning");
-      dockTitle.textContent = t("dockRunning");
+      const rpcOn = state && state.config && state.config.discord_rpc;
+      dockTitle.textContent = rpcOn ? t("dockRunning") : t("dockRunningNoRpc");
       btn.textContent = t("btnPlaying");
       btn.classList.add("running");
       stopBtn.style.display = "inline-block";
@@ -1610,23 +1632,34 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("updProgressBar").style.width = (ev.percent || 0) + "%";
   };
 
-  window.addEventListener("pywebviewready", async () => {
-    const s = await pywebview.api.get_state();
-    renderState(s);
-    if (s.config.auto_check_updates) {
+  async function runBackgroundUpdateCheck(showToastOnFind = true) {
+    try {
       const upd = await pywebview.api.check_updates();
-      if (upd.ok) {
+      if (upd && upd.ok) {
         renderReleasesList(upd.releases || []);
         if (upd.update_available) {
           document.getElementById("updateStatus").textContent = t("updAvail")(upd.latest_version, upd.current_version, upd.notes);
           if (upd.download_url) document.getElementById("btnInstallUpdate").style.display = "inline-block";
           showHomeUpdateBanner(upd.latest_version);
-          showToast(t("updToastAvail")(upd.latest_version));
+          if (showToastOnFind) showToast(t("updToastAvail")(upd.latest_version));
         } else {
           document.getElementById("updateStatus").textContent = t("updUpToDate")(upd.current_version);
         }
+        return true;
       }
+    } catch (_) {}
+    return false;
+  }
+
+  window.addEventListener("pywebviewready", async () => {
+    const s = await pywebview.api.get_state();
+    renderState(s);
+    // Всегда проверяем обновления при запуске (с 1 повтором при ошибке сети) + каждые 3 минуты
+    const ok = await runBackgroundUpdateCheck(true);
+    if (!ok) {
+      setTimeout(() => runBackgroundUpdateCheck(true), 4000);
     }
+    setInterval(() => runBackgroundUpdateCheck(false), 180000);
   });
 </script>
 </body>
