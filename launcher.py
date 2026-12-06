@@ -20,7 +20,7 @@ from config_manager import (
 )
 from discord_rpc import DiscordRPCManager
 from updater import check_github_update, download_and_apply_update
-from version import APP_NAME, APP_VERSION
+from version import APP_NAME, APP_VERSION, DEFAULT_GITHUB_REPO
 
 
 def resource_path(rel: str) -> Path:
@@ -206,19 +206,28 @@ class LauncherApi:
         return {"ok": True}
 
     def check_updates(self, repo_override: Optional[str] = None) -> Dict[str, Any]:
-        repo = repo_override if repo_override is not None else str(self._cfg.get("github_repo", ""))
-        if repo_override is not None and repo_override != self._cfg.get("github_repo"):
-            self._cfg["github_repo"] = repo.strip()
-            self._cfg = save_config(self._cfg)
+        repo = (repo_override or self._cfg.get("github_repo") or DEFAULT_GITHUB_REPO).strip()
         info = check_github_update(repo)
         self._last_update_info = info
         return info
 
-    def install_update(self) -> Dict[str, Any]:
-        url = str(self._last_update_info.get("download_url") or "")
-        name = str(self._last_update_info.get("asset_name") or "")
+    def install_update(self, tag: Optional[str] = None) -> Dict[str, Any]:
+        releases = self._last_update_info.get("releases") or []
+        chosen = None
+        if tag:
+            for r in releases:
+                if r.get("tag") == tag or r.get("version") == tag:
+                    chosen = r
+                    break
+        if chosen:
+            url = str(chosen.get("download_url") or "")
+            name = str(chosen.get("asset_name") or "")
+        else:
+            url = str(self._last_update_info.get("download_url") or "")
+            name = str(self._last_update_info.get("asset_name") or "")
+
         if not url:
-            return {"ok": False, "error": "Сначала проверь обновления (или в релизе нет .exe файла)."}
+            return {"ok": False, "error": "Check for updates first."}
 
         def on_progress(pct: int) -> None:
             self._emit_js("onUpdateProgress", {"percent": pct})

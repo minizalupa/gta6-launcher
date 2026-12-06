@@ -1,20 +1,17 @@
 """
-Автообновление через GitHub Releases API.
-Проверяет https://api.github.com/repos/<owner>/<repo>/releases/latest,
-сравнивает версии, скачивает новый Setup.exe или GTA6Launcher.exe и запускает обновление.
+Автообновление и выбор предыдущих версий через GitHub Releases API.
 """
 
-import os
 import re
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 import requests
 
-from version import APP_VERSION
+from version import APP_VERSION, DEFAULT_GITHUB_REPO
 
 
 def parse_version(v: str) -> Tuple[int, ...]:
@@ -27,17 +24,34 @@ def is_newer(remote_ver: str, local_ver: str = APP_VERSION) -> bool:
     return parse_version(remote_ver) > parse_version(local_ver)
 
 
-def check_github_update(repo: str) -> Dict[str, Any]:
-    repo = repo.strip().strip("/")
+def _pick_exe_asset(assets: List[Dict[str, Any]]) -> Tuple[str, str, int]:
+    for pred in (
+        lambda n: n.lower().endswith(".exe") and "setup" in n.lower(),
+        lambda n: n.lower().endswith(".exe") and "launcher" in n.lower(),
+        lambda n: n.lower().endswith(".exe"),
+    ):
+        for a in assets:
+            name = str(a.get("name") or "")
+            if pred(name):
+                return (
+                    str(a.get("browser_download_url") or ""),
+                    name,
+                    int(a.get("size") or 0),
+                )
+    return "", "", 0
+
+
+def check_github_update(repo: str = DEFAULT_GITHUB_REPO) -> Dict[str, Any]:
+    repo = (repo or DEFAULT_GITHUB_REPO).strip().strip("/")
     if not repo or "/" not in repo:
         return {
             "ok": False,
-            "configured": False,
             "current_version": APP_VERSION,
-            "error": "Укажи репозиторий GitHub в формате логин/репозиторий (например: user/gta6-launcher).",
+            "releases": [],
+            "error": "Update repository is not configured.",
         }
 
-    url = f"https://api.github.com/repos/{repo}/releases/latest"
+    url = f"https://api.github.com/repos/{repo}/releases?per_page=20"
     try:
         resp = requests.get(
             url,
@@ -47,57 +61,69 @@ def check_github_update(repo: str) -> Dict[str, Any]:
         if resp.status_code == 404:
             return {
                 "ok": False,
-                "configured": True,
                 "current_version": APP_VERSION,
-                "error": "Релизы в репозитории не найдены (404). Опубликуй первый Release на GitHub.",
+                "releases": [],
+                "error": "No releases found.",
             }
         resp.raise_for_status()
-        data = resp.json()
+        raw_list = resp.json()
+        if not isinstance(raw_list, list):
+            raw_list = []
     except Exception as e:
         return {
             "ok": False,
-            "configured": True,
             "current_version": APP_VERSION,
-            "error": f"Не удалось проверить обновления: {e}",
+            "releases": [],
+            "error": f"Failed to check for updates: {e}",
         }
 
-    tag = str(data.get("tag_name") or data.get("name") or "0.0.0")
-    notes = str(data.get("body") or "Описание изменений не указано.")
-    html_url = str(data.get("html_url") or f"https://github.com/{repo}/releases")
-    assets = data.get("assets") or []
+    releases: List[Dict[str, Any]] = []
+    for item in raw_list:
+        if item.get("draft"):
+            continue
+        tag = str(item.get("tag_name") or item.get("name") or "").strip()
+        if not tag:
+            continue
+        ver = tag.lstrip("vV")
+        dl_url, asset_name, asset_size = _pick_exe_asset(item.get("assets") or [])
+        if not dl_url:
+            continue
+        releases.append(
+            {
+                "tag": tag,
+                "version": ver,
+                "title": str(item.get("name") or tag),
+                "notes": str(item.get("body") or ""),
+                "published_at": str(item.get("published_at") or "")[:10],
+                "download_url": dl_url,
+                "asset_name": asset_name,
+                "asset_size": asset_size,
+                "is_current": parse_version(ver) == parse_version(APP_VERSION),
+            }
+        )
 
-    download_url = ""
-    asset_name = ""
-    asset_size = 0
+    releases.sort(key=lambda r: parse_version(r["version"]), reverse=True)
+    if not releases:
+        return {
+            "ok": True,
+            "current_version": APP_VERSION,
+            "latest_version": APP_VERSION,
+            "update_available": False,
+            "releases": [],
+        }
 
-    # Приоритет: Setup.exe -> GTA6Launcher.exe -> любой .exe
-    for priority_pred in (
-        lambda n: n.lower().endswith(".exe") and "setup" in n.lower(),
-        lambda n: n.lower().endswith(".exe") and "launcher" in n.lower(),
-        lambda n: n.lower().endswith(".exe"),
-    ):
-        for a in assets:
-            name = str(a.get("name") or "")
-            if priority_pred(name):
-                download_url = str(a.get("browser_download_url") or "")
-                asset_name = name
-                asset_size = int(a.get("size") or 0)
-                break
-        if download_url:
-            break
-
+    latest = releases[0]
     return {
         "ok": True,
-        "configured": True,
         "current_version": APP_VERSION,
-        "latest_version": tag.lstrip("vV"),
-        "tag": tag,
-        "update_available": is_newer(tag, APP_VERSION),
-        "notes": notes,
-        "html_url": html_url,
-        "download_url": download_url,
-        "asset_name": asset_name,
-        "asset_size": asset_size,
+        "latest_version": latest["version"],
+        "tag": latest["tag"],
+        "update_available": is_newer(latest["version"], APP_VERSION),
+        "notes": latest["notes"],
+        "download_url": latest["download_url"],
+        "asset_name": latest["asset_name"],
+        "asset_size": latest["asset_size"],
+        "releases": releases,
     }
 
 
@@ -107,7 +133,7 @@ def download_and_apply_update(
     progress_cb: Optional[Callable[[int], None]] = None,
 ) -> Dict[str, Any]:
     if not download_url:
-        return {"ok": False, "error": "В релизе нет прикреплённого .exe файла."}
+        return {"ok": False, "error": "No executable found in this release."}
 
     tmp_dir = Path(tempfile.gettempdir()) / "GTA6Launcher_Update"
     tmp_dir.mkdir(parents=True, exist_ok=True)
@@ -130,17 +156,15 @@ def download_and_apply_update(
         if progress_cb:
             progress_cb(100)
     except Exception as e:
-        return {"ok": False, "error": f"Ошибка загрузки: {e}"}
+        return {"ok": False, "error": f"Download error: {e}"}
 
-    # Если скачан инсталлер (Setup.exe) — просто запускаем его
     if "setup" in target_file.name.lower() or not getattr(sys, "frozen", False):
         try:
             subprocess.Popen([str(target_file)], close_fds=True)
-            return {"ok": True, "should_exit": True, "message": "Запускаю установщик обновления..."}
+            return {"ok": True, "should_exit": True, "message": "Launching installer..."}
         except Exception as e:
-            return {"ok": False, "error": f"Не удалось запустить установщик: {e}"}
+            return {"ok": False, "error": f"Failed to start installer: {e}"}
 
-    # Если скачан напрямую новый GTA6Launcher.exe — подменяем текущий .exe через временный .bat
     current_exe = Path(sys.executable)
     bat_path = tmp_dir / "apply_update.bat"
     bat_content = (
@@ -156,4 +180,4 @@ def download_and_apply_update(
         creationflags=subprocess.CREATE_NO_WINDOW,
         close_fds=True,
     )
-    return {"ok": True, "should_exit": True, "message": "Устанавливаю обновление и перезапускаю лаунчер..."}
+    return {"ok": True, "should_exit": True, "message": "Applying update and restarting..."}

@@ -841,32 +841,40 @@
         <!-- UPDATES -->
         <section class="tab" id="tab-updates">
           <div class="section-head">
-            <h2 class="section-title" data-i18n="updTitle">Updates (GitHub Releases)</h2>
-            <button class="btn-sec" style="border-color: var(--cyan);" onclick="checkUpdates()" data-i18n="btnCheckNow">Check Now</button>
+            <h2 class="section-title" data-i18n="updTitle">Updates</h2>
+            <button class="btn-sec" style="border-color: var(--cyan);" onclick="checkUpdates()" data-i18n="btnCheckNow">Check for Updates</button>
           </div>
 
           <div class="panel">
-            <div class="panel-title" data-i18n="updRepoPanel">Update Repository</div>
-            <div class="field" style="margin-bottom:12px;">
-              <label data-i18n="lblGithubRepo">GitHub Repository (owner/repo)</label>
-              <div class="path-row">
-                <input type="text" id="cfgGithubRepo" placeholder="minizalupa/gta6-launcher" />
-                <button class="btn-sec" onclick="checkUpdates()" data-i18n="btnCheck">Check</button>
-              </div>
-            </div>
-
-            <div id="updateStatus" class="update-box">Current version: v1.0.2.
-Click "Check" to look for new releases on GitHub.</div>
+            <div class="panel-title" data-i18n="updStatusPanel">Launcher Version</div>
+            <div id="updateStatus" class="update-box" style="margin-top:0;">Current version: v1.0.3.
+Click "Check for Updates" to check for a newer version.</div>
 
             <div class="progress-wrap" id="updProgressWrap">
               <div class="progress-bar" id="updProgressBar"></div>
             </div>
 
             <div style="margin-top:12px; display:flex; gap:10px;">
-              <button class="btn-play" id="btnInstallUpdate" style="display:none; padding:11px 24px; font-size:13px;" onclick="installUpdate()" data-i18n="btnInstallUpd">
-                Download & Install Update
+              <button class="btn-play" id="btnInstallUpdate" style="display:none; padding:11px 24px; font-size:13px;" onclick="installUpdate(null)" data-i18n="btnInstallUpd">
+                Update Now
               </button>
             </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title" data-i18n="updVersionsPanel">Switch / Previous Versions</div>
+            <div class="field">
+              <label data-i18n="lblSelectVersion">Select any available version to install or rollback</label>
+              <div class="path-row">
+                <select id="selReleaseVersion" style="flex:1;" onchange="onSelectRelease()">
+                  <option value="">Click "Check for Updates" to load versions...</option>
+                </select>
+                <button class="btn-sec" id="btnInstallSelected" style="border-color: var(--pink);" onclick="installSelectedVersion()" disabled data-i18n="btnInstallSel">
+                  Install Version
+                </button>
+              </div>
+            </div>
+            <div id="selectedNotes" class="update-box" style="display:none;"></div>
           </div>
         </section>
       </main>
@@ -917,12 +925,15 @@ Click "Check" to look for new releases on GitHub.</div>
       rpcDesc: "Runs silently in the background and closes automatically when GTA 6 exits",
       rpcPlaying: "Playing",
       rpcTime: "00:12 elapsed · clean status without extra subtitle",
-      updTitle: "Updates (GitHub Releases)",
-      btnCheckNow: "Check Now",
-      updRepoPanel: "Update Repository",
-      lblGithubRepo: "GitHub Repository (owner/repo)",
-      btnCheck: "Check",
-      btnInstallUpd: "Download & Install Update",
+      updTitle: "Updates",
+      btnCheckNow: "Check for Updates",
+      updStatusPanel: "Launcher Version",
+      updVersionsPanel: "Switch / Previous Versions",
+      lblSelectVersion: "Select any available version to install or rollback",
+      btnInstallUpd: "Update Now",
+      btnInstallSel: "Install Version",
+      verCurrentTag: "(current)",
+      verLoadHint: "Click \"Check for Updates\" to load versions...",
       stReady: "Ready to Launch",
       stRunning: "Game Running",
       stSetPaths: "Check Game Paths",
@@ -989,12 +1000,15 @@ Click "Check" to look for new releases on GitHub.</div>
       rpcDesc: "Работает полностью скрыто в фоне и сам выключается при закрытии GTA 6",
       rpcPlaying: "Играет в",
       rpcTime: "00:12 прошло · без лишней надписи снизу",
-      updTitle: "Обновления (GitHub Releases)",
-      btnCheckNow: "Проверить сейчас",
-      updRepoPanel: "Репозиторий обновлений",
-      lblGithubRepo: "GitHub репозиторий (логин/репозиторий)",
-      btnCheck: "Проверить",
-      btnInstallUpd: "Скачать и установить обновление",
+      updTitle: "Обновления",
+      btnCheckNow: "Проверить обновления",
+      updStatusPanel: "Версия лаунчера",
+      updVersionsPanel: "Выбор / предыдущие версии",
+      lblSelectVersion: "Выбери любую доступную версию для установки или отката",
+      btnInstallUpd: "Обновить сейчас",
+      btnInstallSel: "Установить версию",
+      verCurrentTag: "(установлена)",
+      verLoadHint: "Нажми «Проверить обновления», чтобы загрузить список версий...",
       stReady: "Готов к запуску",
       stRunning: "Игра запущена",
       stSetPaths: "Укажи пути к игре",
@@ -1102,7 +1116,6 @@ Click "Check" to look for new releases on GitHub.</div>
 
     document.getElementById("cfgLarpDir").value = c.larp_dir || "";
     document.getElementById("cfgGameDir").value = c.game_dir || "";
-    document.getElementById("cfgGithubRepo").value = c.github_repo || "";
 
     applyTranslations();
   }
@@ -1153,7 +1166,6 @@ Click "Check" to look for new releases on GitHub.</div>
     base.shadow_lift = parseFloat(document.getElementById("cfgShadow").value);
     base.larp_dir = document.getElementById("cfgLarpDir").value.trim();
     base.game_dir = document.getElementById("cfgGameDir").value.trim();
-    base.github_repo = document.getElementById("cfgGithubRepo").value.trim();
     return base;
   }
 
@@ -1215,17 +1227,56 @@ Click "Check" to look for new releases on GitHub.</div>
     showToast(t("toastStopping"));
   }
 
+  let cachedReleases = [];
+
+  function renderReleasesList(releases) {
+    cachedReleases = releases || [];
+    const sel = document.getElementById("selReleaseVersion");
+    const btnSel = document.getElementById("btnInstallSelected");
+    sel.innerHTML = "";
+    if (!cachedReleases.length) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = t("verLoadHint");
+      sel.appendChild(opt);
+      btnSel.disabled = true;
+      return;
+    }
+    cachedReleases.forEach(r => {
+      const opt = document.createElement("option");
+      opt.value = r.tag;
+      const curMark = r.is_current ? ` ${t("verCurrentTag")}` : "";
+      const dateMark = r.published_at ? ` · ${r.published_at}` : "";
+      opt.textContent = `${r.tag}${dateMark}${curMark}`;
+      sel.appendChild(opt);
+    });
+    btnSel.disabled = false;
+    onSelectRelease();
+  }
+
+  function onSelectRelease() {
+    const tag = document.getElementById("selReleaseVersion").value;
+    const notesBox = document.getElementById("selectedNotes");
+    const rel = cachedReleases.find(r => r.tag === tag);
+    if (rel && rel.notes) {
+      notesBox.textContent = rel.notes;
+      notesBox.style.display = "block";
+    } else {
+      notesBox.style.display = "none";
+    }
+  }
+
   async function checkUpdates() {
-    const repo = document.getElementById("cfgGithubRepo").value.trim();
     const box = document.getElementById("updateStatus");
     const btn = document.getElementById("btnInstallUpdate");
     btn.style.display = "none";
     box.textContent = t("updChecking");
-    const res = await pywebview.api.check_updates(repo);
+    const res = await pywebview.api.check_updates();
     if (!res.ok) {
       box.textContent = res.error;
       return;
     }
+    renderReleasesList(res.releases || []);
     if (res.update_available) {
       box.textContent = t("updAvail")(res.latest_version, res.current_version, res.notes);
       if (res.download_url) {
@@ -1236,12 +1287,18 @@ Click "Check" to look for new releases on GitHub.</div>
     }
   }
 
-  async function installUpdate() {
+  async function installSelectedVersion() {
+    const tag = document.getElementById("selReleaseVersion").value;
+    if (!tag) return;
+    await installUpdate(tag);
+  }
+
+  async function installUpdate(tag = null) {
     const wrap = document.getElementById("updProgressWrap");
     const bar = document.getElementById("updProgressBar");
     wrap.style.display = "block";
     bar.style.width = "5%";
-    const res = await pywebview.api.install_update();
+    const res = await pywebview.api.install_update(tag);
     if (!res.ok) {
       showToast(res.error || "Update failed");
     } else {
@@ -1265,10 +1322,17 @@ Click "Check" to look for new releases on GitHub.</div>
   window.addEventListener("pywebviewready", async () => {
     const s = await pywebview.api.get_state();
     renderState(s);
-    if (s.config.auto_check_updates && s.config.github_repo) {
-      const upd = await pywebview.api.check_updates(s.config.github_repo);
-      if (upd.ok && upd.update_available) {
-        showToast(t("updToastAvail")(upd.latest_version));
+    if (s.config.auto_check_updates) {
+      const upd = await pywebview.api.check_updates();
+      if (upd.ok) {
+        renderReleasesList(upd.releases || []);
+        if (upd.update_available) {
+          document.getElementById("updateStatus").textContent = t("updAvail")(upd.latest_version, upd.current_version, upd.notes);
+          if (upd.download_url) document.getElementById("btnInstallUpdate").style.display = "inline-block";
+          showToast(t("updToastAvail")(upd.latest_version));
+        } else {
+          document.getElementById("updateStatus").textContent = t("updUpToDate")(upd.current_version);
+        }
       }
     }
   });
