@@ -829,6 +829,7 @@
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn-sec" style="border-color: var(--cyan);" onclick="applyAutoDetect()" data-i18n="btnAutoDetect">Auto-Detect PC</button>
+              <button class="btn-sec" style="border-color: #f59e0b; color: #fde68a;" onclick="applyPresetPotato()" data-i18n="btnPresetPotato">Potato (Max FPS)</button>
               <button class="btn-sec" onclick="applyPreset1650()" data-i18n="btnPreset1650">GTX 1650 (4 GB)</button>
               <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super (6 GB)</button>
               <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
@@ -869,7 +870,7 @@
 
               <div class="field">
                 <label data-i18n="lblBudget">VRAM Stream Budget (MB)</label>
-                <input type="number" id="cfgStreamBudget" min="1000" max="6000" step="100" value="2100" />
+                <input type="number" id="cfgStreamBudget" min="1000" max="6000" step="100" value="2600" />
               </div>
 
               <div class="field">
@@ -902,6 +903,17 @@
               </div>
               <label class="switch">
                 <input type="checkbox" id="cfgRtFallback" />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row" style="margin-bottom: 16px;">
+              <div>
+                <div style="font-size:14px; font-weight:700; color:#fde68a;" data-i18n="potatoTitle">Potato Mode (Disable RT Shadows, Reflections & Glare)</div>
+                <div style="font-size:12px; color:var(--muted);" data-i18n="potatoDesc">Skips heavy RT shadow/reflection shaders via LARP_LEAVE_OUT and sets shadows, volumetrics, lens flares & reflections to minimum</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgPotatoMode" />
                 <span class="slider"></span>
               </label>
             </div>
@@ -1053,6 +1065,7 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlaying: "RUNNING...",
       gfxTitle: "Graphics Settings",
       btnAutoDetect: "Auto-Detect PC",
+      btnPresetPotato: "Potato (Max FPS)",
       btnPreset: "GTX 1660 Super (6 GB)",
       btnPreset1650: "GTX 1650 (4 GB)",
       btnSave: "Save",
@@ -1065,6 +1078,8 @@ Click "Check for Updates" to check for a newer version.</div>
       gfxPanelRt: "Lighting Patch for GTX 1660 Super (DXR 1.0)",
       rtTitle: "Disable RayQuery (LARP_RT_NO_RAYQUERY)",
       rtDesc: "Fixes pitch-black shadows on DXR 1.0 GPUs using the built-in sky-ambient fallback",
+      potatoTitle: "Potato Mode (Disable RT Shadows, Reflections & Glare)",
+      potatoDesc: "Skips heavy RT shadow/reflection shaders via LARP_LEAVE_OUT and sets shadows, volumetrics, lens flares & reflections to minimum",
       lblHighlight: "Highlight / Bloom Roll-off",
       lblShadow: "Shadow Lift",
       setTitle: "Settings & Paths",
@@ -1106,6 +1121,7 @@ Click "Check for Updates" to check for a newer version.</div>
       toastSaved: "Settings saved & synced with Larp",
       toastPreset: "GTX 1660 Super (6 GB) preset applied",
       toastPreset1650: "GTX 1650 (4 GB) preset applied",
+      toastPresetPotato: "Potato (Max FPS / No Shadows & Glare) preset applied",
       toastAutoDetect: (g) => `Auto-configured for ${g}`,
       gpuDetectedPrefix: "Detected GPU",
       toastPath: "Path updated",
@@ -1152,6 +1168,7 @@ Click "Check for Updates" to check for a newer version.</div>
       btnPlaying: "В ИГРЕ...",
       gfxTitle: "Настройки графики",
       btnAutoDetect: "Автоопределение ПК",
+      btnPresetPotato: "Potato (Макс. FPS)",
       btnPreset: "GTX 1660 Super (6 ГБ)",
       btnPreset1650: "GTX 1650 (4 ГБ)",
       btnSave: "Сохранить",
@@ -1164,6 +1181,8 @@ Click "Check for Updates" to check for a newer version.</div>
       gfxPanelRt: "Патч освещения для GTX 1660 Super (DXR 1.0)",
       rtTitle: "Отключить RayQuery (LARP_RT_NO_RAYQUERY)",
       rtDesc: "Убирает чёрные тени на GTX 1660 Super, переводя шейдеры в sky-ambient фоллбек",
+      potatoTitle: "Potato-режим (откл. RT-тени, отражения и блики)",
+      potatoDesc: "Пропускает тяжёлые RT-шейдеры теней и отражений через LARP_LEAVE_OUT и скручивает тени, волюметрику, блики и отражения в минимум",
       lblHighlight: "Сжатие пересветов / Bloom",
       lblShadow: "Подъём тёмных теней",
       setTitle: "Настройки и пути",
@@ -1205,6 +1224,7 @@ Click "Check for Updates" to check for a newer version.</div>
       toastSaved: "Настройки сохранены и применены к Larp",
       toastPreset: "Применён пресет для GTX 1660 Super (6 ГБ)",
       toastPreset1650: "Применён пресет для GTX 1650 (4 ГБ)",
+      toastPresetPotato: "Применён Potato-режим (Макс. FPS, минимум теней и бликов)",
       toastAutoDetect: (g) => `Графика настроена под ${g}`,
       gpuDetectedPrefix: "Видеокарта",
       toastPath: "Путь обновлён",
@@ -1354,7 +1374,7 @@ Click "Check for Updates" to check for a newer version.</div>
       gpuLine.textContent = `${t("gpuDetectedPrefix")}: ${s.gpu.name} (${gb} GB VRAM · ${rtStr})`;
     }
     document.getElementById("gpuHint").textContent =
-      `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}`;
+      `${c.console_profile === "series-s" ? "Series S" : "Series X"} · ${c.rt_no_rayquery ? "RT Fallback" : "Stock RT"}${c.potato_mode ? " · Potato" : ""}`;
 
     const rtBanner = document.getElementById("homeRuntimeBanner");
     if (rtBanner) rtBanner.style.display = s.paths.larp_ok ? "none" : "block";
@@ -1375,17 +1395,18 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("qDiscordRpc").checked = !!c.discord_rpc;
     document.getElementById("cfgDiscordRpc").checked = !!c.discord_rpc;
 
-    document.getElementById("cfgResolution").value = c.resolution || "1664x936";
+    document.getElementById("cfgResolution").value = c.resolution || "1920x1080";
     document.getElementById("cfgTextureDetail").value = c.texture_detail || "1 level down";
     document.getElementById("cfgFrameRate").value = String(c.frame_rate || "30");
-    document.getElementById("cfgStreamBudget").value = String(c.stream_budget || "2100");
+    document.getElementById("cfgStreamBudget").value = String(c.stream_budget || "2600");
     document.getElementById("cfgReflex").value = c.reflex || "boost";
     document.getElementById("cfgMotionBlur").value = c.motion_blur || "off";
     document.getElementById("cfgRtFallback").checked = !!c.rt_no_rayquery;
-    document.getElementById("cfgHighlight").value = Number(c.highlight_compress ?? 0.40);
-    document.getElementById("valHighlight").textContent = Number(c.highlight_compress ?? 0.40).toFixed(2);
-    document.getElementById("cfgShadow").value = Number(c.shadow_lift ?? 0.25);
-    document.getElementById("valShadow").textContent = Number(c.shadow_lift ?? 0.25).toFixed(2);
+    document.getElementById("cfgPotatoMode").checked = !!c.potato_mode;
+    document.getElementById("cfgHighlight").value = Number(c.highlight_compress ?? 0.45);
+    document.getElementById("valHighlight").textContent = Number(c.highlight_compress ?? 0.45).toFixed(2);
+    document.getElementById("cfgShadow").value = Number(c.shadow_lift ?? 0.00);
+    document.getElementById("valShadow").textContent = Number(c.shadow_lift ?? 0.00).toFixed(2);
 
     document.getElementById("cfgLarpDir").value = c.larp_dir || "";
     document.getElementById("cfgGameDir").value = c.game_dir || "";
@@ -1432,10 +1453,11 @@ Click "Check for Updates" to check for a newer version.</div>
     base.resolution = document.getElementById("cfgResolution").value;
     base.texture_detail = document.getElementById("cfgTextureDetail").value;
     base.frame_rate = document.getElementById("cfgFrameRate").value;
-    base.stream_budget = document.getElementById("cfgStreamBudget").value || "2100";
+    base.stream_budget = document.getElementById("cfgStreamBudget").value || "2600";
     base.reflex = document.getElementById("cfgReflex").value;
     base.motion_blur = document.getElementById("cfgMotionBlur").value;
     base.rt_no_rayquery = document.getElementById("cfgRtFallback").checked;
+    base.potato_mode = document.getElementById("cfgPotatoMode").checked;
     base.highlight_compress = parseFloat(document.getElementById("cfgHighlight").value);
     base.shadow_lift = parseFloat(document.getElementById("cfgShadow").value);
     base.larp_dir = document.getElementById("cfgLarpDir").value.trim();
@@ -1489,6 +1511,12 @@ Click "Check for Updates" to check for a newer version.</div>
     const s = await pywebview.api.apply_gtx1650_preset();
     renderState(s);
     showToast(t("toastPreset1650"));
+  }
+
+  async function applyPresetPotato() {
+    const s = await pywebview.api.apply_potato_preset();
+    renderState(s);
+    showToast(t("toastPresetPotato"));
   }
 
   async function browse(target) {

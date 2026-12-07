@@ -72,6 +72,21 @@ pub fn detect_primary_gpu() -> GpuInfo {
 pub const DEFAULT_LARP_DIR: &str = r"C:\GTA6_Emu\larp-runtime\x\Larp";
 pub const DEFAULT_GAME_DIR: &str = r"C:\Users\USER\Downloads\GTA 6 WORK FOLDER";
 
+/// Heavy RT shadow & reflection shaders skipped via LARP_LEAVE_OUT in Potato / Max FPS mode.
+/// Keeps ScreenProbes & IrradianceCache intact so sky-ambient fallback prevents pitch-black scenes.
+pub const POTATO_LEAVE_OUT_HASHES: &str = concat!(
+    "559d9f0184e15fe3,",
+    "a1b20bc47e3c9597,",
+    "17829ac71aab4e8d,",
+    "e8c962358d862e3f,",
+    "afeea48bbb9913ad,",
+    "32ed072b9f845048,",
+    "6d7fe7745ab9c6d8,",
+    "3592426e3e9142d8,",
+    "36f04a4ed0ad1d9b,",
+    "0873f80dd84a3c5c"
+);
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct LauncherConfig {
@@ -82,6 +97,7 @@ pub struct LauncherConfig {
     pub skip_intro: bool,
     pub discord_rpc: bool,
     pub rt_no_rayquery: bool,
+    pub potato_mode: bool,
     pub highlight_compress: f64,
     pub shadow_lift: f64,
     pub pipeline_wait_ms: u32,
@@ -105,13 +121,14 @@ impl Default for LauncherConfig {
             console_profile: "series-s".to_string(),
             skip_intro: true,
             discord_rpc: true,
-            rt_no_rayquery: true,
-            highlight_compress: 0.35,
-            shadow_lift: 0.15,
+            rt_no_rayquery: false,
+            potato_mode: false,
+            highlight_compress: 0.45,
+            shadow_lift: 0.00,
             pipeline_wait_ms: 8,
             frame_rate: "30".to_string(),
-            stream_budget: "2100".to_string(),
-            resolution: "default".to_string(),
+            stream_budget: "2600".to_string(),
+            resolution: "1920x1080".to_string(),
             texture_detail: "default".to_string(),
             reflex: "boost".to_string(),
             motion_blur: "off".to_string(),
@@ -126,13 +143,14 @@ impl LauncherConfig {
     pub fn apply_gtx1660s_preset(&mut self) {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
-        self.rt_no_rayquery = true;
-        self.highlight_compress = 0.35;
-        self.shadow_lift = 0.15;
+        self.rt_no_rayquery = false;
+        self.potato_mode = false;
+        self.highlight_compress = 0.45;
+        self.shadow_lift = 0.00;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
-        self.stream_budget = "2100".to_string();
-        self.resolution = "default".to_string();
+        self.stream_budget = "2600".to_string();
+        self.resolution = "1920x1080".to_string();
         self.texture_detail = "default".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
@@ -141,12 +159,29 @@ impl LauncherConfig {
     pub fn apply_gtx1650_preset(&mut self) {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
-        self.rt_no_rayquery = true;
-        self.highlight_compress = 0.35;
-        self.shadow_lift = 0.15;
+        self.rt_no_rayquery = false;
+        self.potato_mode = false;
+        self.highlight_compress = 0.45;
+        self.shadow_lift = 0.00;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
-        self.stream_budget = "1600".to_string();
+        self.stream_budget = "2000".to_string();
+        self.resolution = "1280x720".to_string();
+        self.texture_detail = "1 level down".to_string();
+        self.reflex = "boost".to_string();
+        self.motion_blur = "off".to_string();
+    }
+
+    pub fn apply_potato_preset(&mut self) {
+        self.console_profile = "series-s".to_string();
+        self.skip_intro = true;
+        self.rt_no_rayquery = false;
+        self.potato_mode = true;
+        self.highlight_compress = 0.85;
+        self.shadow_lift = 0.00;
+        self.pipeline_wait_ms = 8;
+        self.frame_rate = "30".to_string();
+        self.stream_budget = "2000".to_string();
         self.resolution = "1280x720".to_string();
         self.texture_detail = "1 level down".to_string();
         self.reflex = "boost".to_string();
@@ -155,6 +190,7 @@ impl LauncherConfig {
 
     pub fn apply_auto_detect(&mut self, gpu: &GpuInfo) {
         self.skip_intro = true;
+        self.potato_mode = false;
         self.pipeline_wait_ms = 8;
         self.motion_blur = "off".to_string();
         self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
@@ -164,22 +200,22 @@ impl LauncherConfig {
             self.highlight_compress = 0.0;
             self.shadow_lift = 0.0;
         } else {
-            self.rt_no_rayquery = true;
-            self.highlight_compress = 0.35;
-            self.shadow_lift = 0.15;
+            self.rt_no_rayquery = false;
+            self.highlight_compress = 0.45;
+            self.shadow_lift = 0.00;
         }
 
         if gpu.vram_mb <= 4600 {
             self.console_profile = "series-s".to_string();
             self.resolution = "1280x720".to_string();
             self.texture_detail = "1 level down".to_string();
-            self.stream_budget = "1600".to_string();
+            self.stream_budget = "2000".to_string();
             self.frame_rate = "30".to_string();
         } else if gpu.vram_mb <= 6600 {
             self.console_profile = "series-s".to_string();
-            self.resolution = "default".to_string();
+            self.resolution = "1920x1080".to_string();
             self.texture_detail = "default".to_string();
-            self.stream_budget = "2100".to_string();
+            self.stream_budget = "2600".to_string();
             self.frame_rate = "30".to_string();
         } else if gpu.vram_mb <= 10500 {
             self.console_profile = "series-s".to_string();
@@ -321,13 +357,53 @@ pub fn sync_larp_files(cfg: &LauncherConfig) {
         let _ = fs::write(&options_path, txt);
     }
 
-    // 3. data\7952987A\settings.ini — strictly safe [picture] section only
+    // 3. data\7952987A\settings.ini
     let settings_path = larp_dir.join("data").join("7952987A").join("settings.ini");
     if let Ok(mut txt) = fs::read_to_string(&settings_path) {
         txt = replace_ini_key(&txt, "picture", "resolution", &cfg.resolution);
         txt = replace_ini_key(&txt, "picture", "texture_detail", &cfg.texture_detail);
         txt = replace_ini_key(&txt, "picture", "reflex", &cfg.reflex);
         txt = replace_ini_key(&txt, "picture", "motion_blur", &cfg.motion_blur);
+
+        // Potato / Max FPS mode: minimize shadows, volumetrics, lens flares, reflections & tessellation.
+        // Never touches grass_lod, small_cull_threshold, or water_reflection_ssr.
+        // When potato_mode is off, cleanly restores all these keys to `default`.
+        let potato_keys: &[(&str, &str)] = &[
+            ("directional_shadow_quality", "low"),
+            ("local_shadow_quality", "low"),
+            ("directional_screen_space_shadow_quality", "0"),
+            ("world_height_shadow_quality", "0"),
+            ("rt_directional_shadows", "low"),
+            ("rt_local_shadows", "low"),
+            ("rt_lod_light_shadows", "off"),
+            ("rt_dynamic_shadows", "off"),
+            ("shadow_alpha_shadow_quality", "low"),
+            ("shadow_alpha_tinted_shadows", "off"),
+            ("shadow_grass_shadows", "low"),
+            ("shadow_long_shadows", "off"),
+            ("shadow_particle_shadows", "off"),
+            ("shadow_soft_shadows", "low"),
+            ("volumetrics_quality", "low"),
+            ("volumetrics_lighting_quality", "low"),
+            ("volumetrics_raymarch_resolution_unclamped", "off"),
+            ("lens_flares_screen_res_div_exponent", "4"),
+            ("reflection_quality", "low"),
+            ("mirror_quality", "low"),
+            ("ssro_sample_count", "1"),
+            ("tessellation", "low"),
+            ("tree_tessellation_enabled", "off"),
+            ("pom_quality", "low"),
+            ("particle_quality", "low"),
+            ("decal_quality", "low"),
+            ("water_tessellation_quality", "low"),
+            ("water_lighting_quality", "low"),
+            ("water_reflection_res_x", "256"),
+            ("water_reflection_res_y", "128"),
+        ];
+        for &(k, potato_val) in potato_keys {
+            let v = if cfg.potato_mode { potato_val } else { "default" };
+            txt = replace_ini_key(&txt, "untested", k, v);
+        }
         let _ = fs::write(&settings_path, txt);
     }
 }

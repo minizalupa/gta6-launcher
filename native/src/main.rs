@@ -212,6 +212,15 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                 state.state_json()
             }
 
+            "apply_potato_preset" => {
+                let mut cfg = state.cfg.lock().unwrap().clone();
+                cfg.apply_potato_preset();
+                save_config(&cfg);
+                sync_larp_files(&cfg);
+                *state.cfg.lock().unwrap() = cfg;
+                state.state_json()
+            }
+
             "apply_auto_detect" => {
                 let mut cfg = state.cfg.lock().unwrap().clone();
                 cfg.apply_auto_detect(&state.gpu);
@@ -317,6 +326,9 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         cmd.env("LARP_WINDOW_ICON", &icon_file);
                         if cfg.rt_no_rayquery {
                             cmd.env("LARP_RT_NO_RAYQUERY", "1");
+                        }
+                        if cfg.potato_mode {
+                            cmd.env("LARP_LEAVE_OUT", config::POTATO_LEAVE_OUT_HASHES);
                         }
 
                         cmd.arg("run").arg(&game_exe).arg("--execute");
