@@ -3,803 +3,412 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GTA VI Launcher — NVIDIA Larp Edition (Low-End PC Ready)</title>
-  <meta name="description" content="Lightweight native Rust launcher for running Larp on NVIDIA GPUs — built to run smoothly even on low-end 4–6 GB VRAM PCs like GTX 1650 & GTX 1660 Super." />
+  <title>GTA VI Launcher — NVIDIA Larp Edition</title>
+  <meta name="description" content="Small Rust launcher for Larp on NVIDIA GPUs, tuned for 4–6 GB cards like GTX 1650 and GTX 1660 Super." />
   <link rel="icon" type="image/png" href="assets/icon.png" />
   <meta property="og:title" content="GTA VI Launcher — NVIDIA Larp Edition" />
-  <meta property="og:description" content="Optimized even for low-end PCs (GTX 1650 / GTX 1660 Super · DXR 1.0). Native Rust, 4 MB, silent Discord RPC & 1-click presets." />
+  <meta property="og:description" content="Runs even on low-end NVIDIA PCs (GTX 1650 / 1660 Super). ~4 MB Rust binary, DXR 1.0 fix, Discord RPC." />
   <meta property="og:image" content="assets/banner.jpg" />
-  <meta property="og:type" content="website" />
   <style>
     :root {
-      --bg: #080510;
-      --bg-2: #120921;
-      --card: rgba(20, 13, 36, 0.78);
-      --card-border: rgba(255, 255, 255, 0.10);
-      --text: #f7f4ff;
-      --muted: #b8aed0;
-      --pink: #ff3e8d;
-      --orange: #ff9a52;
-      --gold: #ffd470;
-      --cyan: #2de8ff;
-      --green: #76b900;
-      --radius: 18px;
-      --maxw: 1140px;
+      --bg: #0b0812;
+      --surface: #141020;
+      --border: rgba(255, 255, 255, 0.10);
+      --text: #f3effa;
+      --muted: #a69db8;
+      --pink: #ff4785;
+      --orange: #ff944d;
+      --cyan: #38e2ff;
+      --maxw: 980px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      background: radial-gradient(circle at 18% 0%, #261042 0%, var(--bg) 52%), var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      overflow-x: hidden;
     }
-
     a { color: inherit; text-decoration: none; }
 
-    /* Navbar */
-    .nav {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      backdrop-filter: blur(16px);
-      background: rgba(8, 5, 16, 0.78);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .nav-inner {
+    .wrap {
       max-width: var(--maxw);
       margin: 0 auto;
-      padding: 14px 22px;
+      padding: 0 20px;
+    }
+
+    /* Top bar */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 8, 18, 0.9);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+    .bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      padding: 14px 0;
+      gap: 12px;
     }
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
     }
     .brand img {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      box-shadow: 0 0 18px rgba(255, 62, 141, 0.45);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
     }
-    .brand-sub {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--cyan);
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-    }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-size: 14px;
+    .brand span.sub {
       color: var(--muted);
+      font-weight: 500;
+      font-size: 13px;
     }
-    .nav-links a:hover { color: var(--text); }
-    .nav-actions {
+    .bar-right {
       display: flex;
       align-items: center;
       gap: 10px;
     }
-    .lang-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
       color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
     }
-    .lang-btn:hover { border-color: var(--cyan); color: var(--cyan); }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      background: linear-gradient(135deg, var(--pink), var(--orange));
-      color: #fff;
-      font-weight: 800;
-      font-size: 14px;
-      padding: 11px 22px;
-      border-radius: 12px;
-      border: none;
-      cursor: pointer;
-      box-shadow: 0 8px 28px rgba(255, 62, 141, 0.38);
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 34px rgba(255, 100, 120, 0.55);
-    }
-    .btn-secondary {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text);
-      font-weight: 700;
-      font-size: 14px;
-      padding: 11px 20px;
-      border-radius: 12px;
-      transition: 0.18s ease;
-    }
-    .btn-secondary:hover {
-      border-color: var(--cyan);
-      background: rgba(45, 232, 255, 0.10);
-      transform: translateY(-2px);
-    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
 
     /* Hero */
     .hero {
-      position: relative;
-      min-height: 620px;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 36px 0 42px;
     }
-    .hero-bg {
+    .banner {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #120d1d;
+    }
+    .banner img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .banner-overlay {
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(95deg, rgba(8, 5, 16, 0.94) 0%, rgba(8, 5, 16, 0.78) 46%, rgba(8, 5, 16, 0.25) 100%),
-        linear-gradient(180deg, rgba(8, 5, 16, 0.25) 0%, rgba(8, 5, 16, 0.08) 55%, rgba(8, 5, 16, 1) 100%),
-        url("assets/banner.jpg");
-      background-size: cover;
-      background-position: center;
-      transform: scale(1.02);
+      background: linear-gradient(90deg, rgba(11, 8, 18, 0.92) 0%, rgba(11, 8, 18, 0.65) 48%, rgba(11, 8, 18, 0.12) 100%);
+      display: flex;
+      align-items: flex-end;
+      padding: 36px;
     }
-    .hero-inner {
-      position: relative;
-      z-index: 2;
-      max-width: var(--maxw);
-      width: 100%;
-      margin: 0 auto;
-      padding: 76px 22px 84px;
-    }
-    .hero-content { max-width: 630px; }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: 999px;
+    .hero-text { max-width: 500px; }
+    .tag {
+      display: inline-block;
       font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-      background: rgba(118, 185, 0, 0.16);
-      border: 1px solid rgba(118, 185, 0, 0.55);
-      color: #c8ff5c;
-      margin-bottom: 18px;
+      font-weight: 700;
+      color: #c5ff5c;
+      background: rgba(118, 185, 0, 0.18);
+      border: 1px solid rgba(118, 185, 0, 0.45);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
-    .eyebrow-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #a4ff1a;
-      box-shadow: 0 0 10px #a4ff1a;
-    }
-
     h1 {
-      font-size: clamp(38px, 5.6vw, 64px);
-      font-weight: 900;
-      line-height: 1.04;
-      letter-spacing: -0.8px;
-      margin-bottom: 14px;
-      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.65);
+      font-size: clamp(30px, 4.5vw, 48px);
+      font-weight: 800;
+      line-height: 1.08;
+      margin-bottom: 10px;
     }
-    .grad-text {
-      background: linear-gradient(90deg, var(--pink), var(--orange), var(--gold));
+    h1 span {
+      background: linear-gradient(90deg, var(--pink), var(--orange));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .hero-lead {
-      font-size: 17px;
-      color: #e4dcf5;
-      margin-bottom: 28px;
-      max-width: 560px;
-    }
-    .hero-cta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 26px;
-    }
-    .hero-cta .btn-primary,
-    .hero-cta .btn-secondary {
-      padding: 14px 26px;
+    .lead {
       font-size: 15px;
+      color: #dcd4ec;
+      margin-bottom: 20px;
     }
-    .badges {
+    .cta {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .badge {
-      font-size: 12px;
+    .btn-main {
+      background: linear-gradient(135deg, var(--pink), var(--orange));
+      color: #fff;
       font-weight: 700;
-      color: #dcd3f0;
-      background: rgba(15, 10, 28, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 6px 12px;
-      border-radius: 999px;
-      backdrop-filter: blur(8px);
+      font-size: 14px;
+      padding: 11px 20px;
+      border-radius: 10px;
     }
-    .badge strong { color: var(--cyan); }
+    .btn-main:hover { filter: brightness(1.08); }
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 11px 18px;
+      border-radius: 10px;
+    }
+    .btn-sec:hover { border-color: var(--cyan); }
 
-    /* Sections */
-    .section {
-      max-width: var(--maxw);
-      margin: 0 auto;
-      padding: 72px 22px;
+    /* Blocks */
+    section.block {
+      padding: 28px 0;
+      border-top: 1px solid var(--border);
     }
-    .section-head {
-      text-align: center;
-      max-width: 700px;
-      margin: 0 auto 44px;
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 16px;
     }
-    .section-tag {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 1.4px;
-      color: var(--cyan);
-      margin-bottom: 8px;
-    }
-    .section-head h2 {
-      font-size: clamp(26px, 3.6vw, 40px);
-      font-weight: 900;
-      line-height: 1.15;
-      margin-bottom: 12px;
-    }
-    .section-head p {
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    /* Artwork Showcase */
-    .showcase-card {
-      position: relative;
-      border-radius: 22px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 60px rgba(255, 62, 141, 0.14);
-      background: #0d0818;
-    }
-    .showcase-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-    .showcase-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 24px;
-      background: linear-gradient(90deg, rgba(18, 9, 33, 0.96), rgba(32, 12, 46, 0.94));
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
-    }
-    .showcase-bar .motto {
-      font-size: 16px;
-      font-weight: 800;
-    }
-    .showcase-bar .motto span { color: var(--gold); }
-    .showcase-bar .sub {
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Grid cards */
-    .grid-4 {
+    .grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 14px;
     }
     .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: var(--radius);
-      padding: 24px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(255, 62, 141, 0.45);
-    }
-    .card.highlight {
-      border-color: rgba(255, 196, 86, 0.55);
-      background: linear-gradient(160deg, rgba(48, 24, 18, 0.72), rgba(20, 13, 36, 0.88));
-    }
-    .pill {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-      background: rgba(45, 232, 255, 0.12);
-      color: var(--cyan);
-      border: 1px solid rgba(45, 232, 255, 0.35);
-    }
-    .pill.gold {
-      background: rgba(255, 184, 77, 0.15);
-      color: var(--gold);
-      border-color: rgba(255, 184, 77, 0.45);
-    }
-    .pill.pink {
-      background: rgba(255, 62, 141, 0.15);
-      color: #ff85b8;
-      border-color: rgba(255, 62, 141, 0.45);
-    }
-    .pill.green {
-      background: rgba(118, 185, 0, 0.16);
-      color: #c8ff5c;
-      border-color: rgba(118, 185, 0, 0.45);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
     }
     .card h3 {
-      font-size: 19px;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card .meta {
+      font-size: 12px;
+      color: var(--cyan);
       margin-bottom: 8px;
+      font-weight: 600;
     }
     .card p {
-      font-size: 13.5px;
-      color: var(--muted);
-    }
-    .specs {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      list-style: none;
-      font-size: 12.5px;
-      color: #ded6f2;
-      display: grid;
-      gap: 6px;
-    }
-    .specs li::before {
-      content: "▸ ";
-      color: var(--pink);
-      font-weight: 900;
-    }
-
-    /* Steps */
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-    }
-    .step-num {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 16px;
-      margin-bottom: 14px;
-      background: linear-gradient(135deg, var(--pink), var(--orange));
-      box-shadow: 0 6px 18px rgba(255, 62, 141, 0.35);
-    }
-
-    /* Legal */
-    .legal {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      border-radius: var(--radius);
-      padding: 24px 26px;
       font-size: 13px;
       color: var(--muted);
     }
-    .legal h4 {
-      color: var(--gold);
-      font-size: 14px;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin-bottom: 10px;
-    }
-    .legal ul {
-      padding-left: 18px;
+
+    .cols {
       display: grid;
-      gap: 6px;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
     }
+    ul.clean, ol.clean {
+      padding-left: 18px;
+      color: #d6cfe6;
+      font-size: 14px;
+      display: grid;
+      gap: 8px;
+    }
+    ul.clean li strong, ol.clean li strong { color: #fff; }
+
+    .notice {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .notice strong { color: #e6dff5; }
 
     footer {
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 32px 22px 46px;
-      text-align: center;
-      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding: 24px 0 36px;
       font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
     }
     footer a { color: var(--cyan); }
-    footer a:hover { text-decoration: underline; }
 
-    @media (max-width: 980px) {
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .grid-3, .steps { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cols { grid-template-columns: 1fr; }
+      .banner-overlay { position: static; background: var(--surface); padding: 22px; }
     }
-    @media (max-width: 560px) {
-      .grid-4 { grid-template-columns: 1fr; }
-      .hero-inner { padding: 54px 18px 64px; }
+    @media (max-width: 500px) {
+      .grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="nav">
-    <div class="nav-inner">
+  <header>
+    <div class="wrap bar">
       <a href="#" class="brand">
-        <img src="assets/icon.png" alt="GTA VI Launcher Icon" />
-        <div>
-          <span>GTA VI Launcher</span>
-          <span class="brand-sub">NVIDIA Larp Edition</span>
-        </div>
+        <img src="assets/icon.png" alt="Icon" />
+        <span>GTA VI Launcher</span>
+        <span class="sub">NVIDIA Larp Edition</span>
       </a>
-      <nav class="nav-links">
-        <a href="#showcase" data-i18n="navShowcase">Showcase</a>
-        <a href="#presets" data-i18n="navPresets">Low-End Presets</a>
-        <a href="#features" data-i18n="navFeatures">Features</a>
-        <a href="#install" data-i18n="navInstall">Install</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="lang-btn" id="langToggle" onclick="toggleLang()">RU / EN</button>
-        <a class="btn-primary" href="https://github.com/minizalupa/gta6-launcher/releases/latest/download/GTA6Launcher_Setup.exe" data-i18n="navDownload">Download</a>
+      <div class="bar-right">
+        <button class="btn-ghost" id="langBtn" onclick="toggleLang()">RU</button>
+        <a class="btn-ghost" href="https://github.com/minizalupa/gta6-launcher" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </header>
 
-  <section class="hero">
-    <div class="hero-bg"></div>
-    <div class="hero-inner">
-      <div class="hero-content">
-        <div class="eyebrow">
-          <span class="eyebrow-dot"></span>
-          <span data-i18n="heroBadge">Works Even on Low-End PCs · GTX 1650 / 1660 Super</span>
-        </div>
-        <h1>
-          GTA VI <span class="grad-text">Launcher</span>
-        </h1>
-        <p class="hero-lead" data-i18n="heroLead">
-          Lightweight native Rust launcher for <strong>NVIDIA Larp Edition</strong>. Built from the ground up so even 4–6 GB VRAM budget GPUs without DXR 1.1 run smoothly with clean lighting, zero antivirus false positives, and 1-click low-end presets.
-        </p>
-        <div class="hero-cta">
-          <a class="btn-primary" href="https://github.com/minizalupa/gta6-launcher/releases/latest/download/GTA6Launcher_Setup.exe">
-            <span data-i18n="ctaDownload">Download Setup (.exe)</span>
-          </a>
-          <a class="btn-secondary" href="https://github.com/minizalupa/gta6-launcher/releases" target="_blank" rel="noopener">
-            <span data-i18n="ctaReleases">GitHub Releases</span>
-          </a>
-        </div>
-        <div class="badges">
-          <span class="badge"><strong id="latestVer">v1.0.12</strong> · <span data-i18n="bNative">Native Rust (~4 MB)</span></span>
-          <span class="badge"><strong>DXR 1.0</strong> · <span data-i18n="bDxr">Sky-Ambient Fallback</span></span>
-          <span class="badge"><strong>4–6 GB</strong> · <span data-i18n="bVram">VRAM Friendly</span></span>
-          <span class="badge"><strong>0</strong> · <span data-i18n="bAv">PyInstaller / Defender Alerts</span></span>
+  <main class="wrap">
+    <section class="hero">
+      <div class="banner">
+        <img src="assets/banner.jpg" alt="GTA VI Launcher — Low-End PC Artwork" />
+        <div class="banner-overlay">
+          <div class="hero-text">
+            <div class="tag" data-i18n="tag">Runs even on low-end PCs · GTX 1650 / 1660 Super</div>
+            <h1>GTA VI <span>Launcher</span></h1>
+            <p class="lead" data-i18n="lead">
+              Small Rust launcher (~4 MB) for running Larp on 4–6 GB NVIDIA cards without DXR 1.1. Fixes pitch-black shadows, lowers VRAM usage, and includes 1-click presets.
+            </p>
+            <div class="cta">
+              <a class="btn-main" href="https://github.com/minizalupa/gta6-launcher/releases/latest/download/GTA6Launcher_Setup.exe" data-i18n="dl">Download Setup (.exe)</a>
+              <a class="btn-sec" href="https://github.com/minizalupa/gta6-launcher/releases" target="_blank" rel="noopener" data-i18n="rel">Releases</a>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="showcase">
-    <div class="section-head">
-      <span class="section-tag" data-i18n="showTag">Vice City Energy · Budget Hardware</span>
-      <h2 data-i18n="showTitle">Next-Gen Vibes, Even on a Modest PC</h2>
-      <p data-i18n="showDesc">You don't need an RTX 5090 to launch and test your build. Our patched runtime and launcher presets eliminate DXR 1.0 pitch-black shadows, tame headlight glare, and keep VRAM safely inside 4–6 GB.</p>
-    </div>
-    <div class="showcase-card">
-      <img src="assets/banner.jpg" alt="GTA VI Launcher — NVIDIA Larp Edition Low-End PC Artwork" />
-      <div class="showcase-bar">
+    <section class="block">
+      <h2 data-i18n="hPresets">Presets for weak &amp; mid-range GPUs</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Potato (Max FPS)</h3>
+          <div class="meta">720p · 1600 MB · No RT shadows</div>
+          <p data-i18n="p1">Disables heavy RT shadow/reflection shaders and drops shadows, volumetrics and lens flares to minimum.</p>
+        </div>
+        <div class="card">
+          <h3>GTX 1650</h3>
+          <div class="meta">720p · 4 GB VRAM</div>
+          <p data-i18n="p2">1 level down textures, 1600 MB stream budget, DXR 1.0 sky-ambient fix, Reflex Boost.</p>
+        </div>
+        <div class="card">
+          <h3>GTX 1660 Super</h3>
+          <div class="meta">1080p · 6 GB VRAM</div>
+          <p data-i18n="p3">Avoids wasteful 4K swapchain, 2600 MB stream budget, default textures and smooth glare roll-off.</p>
+        </div>
+        <div class="card">
+          <h3>Auto-Detect PC</h3>
+          <div class="meta">DXGI · Any GPU</div>
+          <p data-i18n="p4">Reads your GPU, VRAM and DXR tier automatically and applies matching settings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="cols">
         <div>
-          <div class="motto" data-i18n="showMotto">Built for <span>GTX 1650 · GTX 1660 Super</span> &amp; Low-End NVIDIA PCs</div>
-          <div class="sub" data-i18n="showSub">Native Rust + WebView2 · Silent Discord RPC · Automatic GitHub Updates &amp; Version Rollback</div>
+          <h2 data-i18n="hInside">What's inside</h2>
+          <ul class="clean">
+            <li data-i18n="f1"><strong>Native Rust + WebView2 (~4 MB)</strong> — no Python/PyInstaller, no Defender false positives, cache stays in %LOCALAPPDATA%.</li>
+            <li data-i18n="f2"><strong>DXR 1.0 fix (LARP_RT_NO_RAYQUERY)</strong> — removes pitch-black shadows on GTX 16-series cards.</li>
+            <li data-i18n="f3"><strong>Runtime download in-app</strong> — installs or updates LarpRuntime_NVIDIA.zip in one click.</li>
+            <li data-i18n="f4"><strong>Silent Discord RPC &amp; playtime</strong> — runs without console windows and closes with the game.</li>
+            <li data-i18n="f5"><strong>Auto-updates &amp; rollback</strong> — checks GitHub releases.atom (no API limits) and lets you switch versions.</li>
+            <li data-i18n="f6"><strong>EN / RU interface</strong> — instant language switch in Settings.</li>
+          </ul>
         </div>
-        <a class="btn-primary" href="https://github.com/minizalupa/gta6-launcher/releases/latest" target="_blank" rel="noopener" data-i18n="showBtn">Get Latest Build</a>
+        <div>
+          <h2 data-i18n="hInstall">How to use</h2>
+          <ol class="clean">
+            <li data-i18n="s1">Download and run <strong>GTA6Launcher_Setup.exe</strong> from Releases.</li>
+            <li data-i18n="s2">Open <strong>Graphics</strong> and pick your preset (or click <strong>Auto-Detect PC</strong>).</li>
+            <li data-i18n="s3">Set your Larp and game paths (or download the runtime in the launcher) and click <strong>PLAY</strong>.</li>
+          </ol>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" id="presets">
-    <div class="section-head">
-      <span class="section-tag" data-i18n="preTag">1-Click Optimization</span>
-      <h2 data-i18n="preTitle">Tailored Presets for Weak &amp; Mid-Range GPUs</h2>
-      <p data-i18n="preDesc">Switch profiles in a single click inside the launcher — every preset automatically syncs safe config files and can be reverted cleanly anytime.</p>
-    </div>
-    <div class="grid-4">
-      <div class="card highlight">
-        <span class="pill gold" data-i18n="p1Tag">Max FPS</span>
-        <h3>Potato Mode</h3>
-        <p data-i18n="p1Desc">Designed for maximum fluidity on weak GPUs — strips heavy RT shadows, reflections, volumetrics &amp; glare.</p>
-        <ul class="specs">
-          <li>1280×720 · 1 level down</li>
-          <li>1600 MB VRAM stream budget</li>
-          <li>LARP_LEAVE_OUT (10 RT passes)</li>
-          <li>Highlight roll-off 0.85</li>
-        </ul>
+    <section class="block">
+      <div class="notice" data-i18n="legal">
+        <strong>Legal &amp; Anti-Piracy Notice:</strong> This repository contains only the open-source launcher UI, config helper, and installer. We do <strong>not</strong> host, distribute, or link to any game files, copyrighted assets, or pirated builds. Unofficial fan utility, not affiliated with Rockstar Games, Take-Two Interactive, or NVIDIA.
       </div>
-      <div class="card">
-        <span class="pill pink">4 GB VRAM</span>
-        <h3>GTX 1650</h3>
-        <p data-i18n="p2Desc">Safe low-VRAM configuration that stops system RAM spill and keeps frame pacing steady on 4 GB cards.</p>
-        <ul class="specs">
-          <li>1280×720 · 1 level down</li>
-          <li>1600 MB stream budget</li>
-          <li>DXR 1.0 Sky-Ambient Fix</li>
-          <li>NVIDIA Reflex Boost</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="pill green">6 GB VRAM</span>
-        <h3>GTX 1660 Super</h3>
-        <p data-i18n="p3Desc">Balanced Full HD setup avoiding wasteful 4K swapchains while keeping crisp house &amp; street textures.</p>
-        <ul class="specs">
-          <li>1920×1080 · Default textures</li>
-          <li>2600 MB stream budget</li>
-          <li>DXR 1.0 Sky-Ambient Fix</li>
-          <li>C1 Highlight Roll-off 0.45</li>
-        </ul>
-      </div>
-      <div class="card">
-        <span class="pill" data-i18n="p4Tag">Smart DXGI</span>
-        <h3>Auto-Detect PC</h3>
-        <p data-i18n="p4Desc">Reads your exact GPU model, VRAM size, and DXR 1.1 capability via native Windows DXGI and picks the best preset.</p>
-        <ul class="specs">
-          <li>Detects GTX / RTX / Radeon</li>
-          <li>Auto DXR 1.0 vs DXR 1.1</li>
-          <li>Auto VRAM tier (4–12+ GB)</li>
-          <li>1-click safe restore</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <section class="section" id="features">
-    <div class="section-head">
-      <span class="section-tag" data-i18n="featTag">Engineered Cleanly</span>
-      <h2 data-i18n="featTitle">Everything You Need in a 4 MB Native Binary</h2>
-      <p data-i18n="featDesc">No Python bloat, no desktop clutter, and no broken scripts — compiled directly to native Windows x64 Rust.</p>
-    </div>
-    <div class="grid-3">
-      <div class="card">
-        <span class="pill green" data-i18n="f1Tag">Native Rust</span>
-        <h3 data-i18n="f1Title">Zero Antivirus False Positives</h3>
-        <p data-i18n="f1Desc">Rewritten from scratch in Rust + WebView2 (~4 MB). WebView2 cache lives cleanly in %LOCALAPPDATA%, keeping your Desktop spotless.</p>
-      </div>
-      <div class="card">
-        <span class="pill pink">DXR 1.0 Fix</span>
-        <h3 data-i18n="f2Title">No More Pitch-Black Shadows</h3>
-        <p data-i18n="f2Desc">Built-in LARP_RT_NO_RAYQUERY mode lets GTX 16-series cards use the engine's sky-ambient fallback plus smooth anti-glare tone mapping.</p>
-      </div>
-      <div class="card">
-        <span class="pill">1-Click Runtime</span>
-        <h3 data-i18n="f3Title">In-App Runtime Downloader</h3>
-        <p data-i18n="f3Desc">Download and update the patched NVIDIA Larp Runtime directly inside the launcher without hunting for archives manually.</p>
-      </div>
-      <div class="card">
-        <span class="pill gold">Discord RPC</span>
-        <h3 data-i18n="f4Title">Silent Rich Presence &amp; Playtime</h3>
-        <p data-i18n="f4Desc">Clean native Discord status with zero console windows, automatic close on game exit, and live playtime tracking.</p>
-      </div>
-      <div class="card">
-        <span class="pill">Auto-Updater</span>
-        <h3 data-i18n="f5Title">Updates &amp; Version Rollback</h3>
-        <p data-i18n="f5Desc">Checks GitHub releases.atom with zero API rate limits. Install the newest build or roll back to any previous version in one click.</p>
-      </div>
-      <div class="card">
-        <span class="pill pink">EN / RU</span>
-        <h3 data-i18n="f6Title">Bilingual Interface</h3>
-        <p data-i18n="f6Desc">English by default with instant Russian switching, HD launch splash screen, and custom Grand Theft Auto VI window branding.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="install">
-    <div class="section-head">
-      <span class="section-tag" data-i18n="instTag">Quick Start</span>
-      <h2 data-i18n="instTitle">Ready in 3 Simple Steps</h2>
-    </div>
-    <div class="steps">
-      <div class="card">
-        <div class="step-num">1</div>
-        <h3 data-i18n="s1Title">Run GTA6Launcher_Setup.exe</h3>
-        <p data-i18n="s1Desc">Download the standalone installer from GitHub Releases. It places GTA6Launcher.exe on your Desktop and Start Menu cleanly.</p>
-      </div>
-      <div class="card">
-        <div class="step-num">2</div>
-        <h3 data-i18n="s2Title">Pick Your Preset or Auto-Detect</h3>
-        <p data-i18n="s2Desc">Open Graphics and click Auto-Detect PC, GTX 1660 Super, GTX 1650, or Potato (Max FPS) depending on your hardware.</p>
-      </div>
-      <div class="card">
-        <div class="step-num">3</div>
-        <h3 data-i18n="s3Title">Verify Paths &amp; Hit PLAY</h3>
-        <p data-i18n="s3Desc">Point to your local Larp and legally obtained game directory (or download the patched runtime inside the app) and launch!</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" style="padding-top: 12px;">
-    <div class="legal">
-      <h4 data-i18n="legalTitle">Legal &amp; Anti-Piracy Notice</h4>
-      <ul>
-        <li data-i18n="l1">This repository and website contain <strong>only</strong> the open-source launcher UI, configuration helper, and Windows installer.</li>
-        <li data-i18n="l2"><strong>We do NOT host, distribute, or link to any game files, copyrighted assets, or pirated builds.</strong></li>
-        <li data-i18n="l3">Piracy harms developers and violates copyright law. We strictly respect the intellectual property of <strong>Rockstar Games</strong> and <strong>Take-Two Interactive</strong>.</li>
-        <li data-i18n="l4">This project is an unofficial fan-made utility and is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or NVIDIA.</li>
-      </ul>
-    </div>
-  </section>
-
-  <footer>
-    <p>
-      <strong>GTA VI Launcher — NVIDIA Larp Edition</strong> · Created by <strong>@refrakus</strong> ·
-      <a href="https://github.com/minizalupa/gta6-launcher" target="_blank" rel="noopener">GitHub Repository</a> ·
+  <footer class="wrap">
+    <span>GTA VI Launcher — NVIDIA Larp Edition · by <strong>@refrakus</strong></span>
+    <span>
+      <a href="https://github.com/minizalupa/gta6-launcher" target="_blank" rel="noopener">Repository</a> ·
       <a href="https://github.com/minizalupa/gta6-launcher/releases" target="_blank" rel="noopener">Releases</a>
-    </p>
+    </span>
   </footer>
 
   <script>
-    const I18N = {
+    const T = {
       en: {
-        navShowcase: "Showcase",
-        navPresets: "Low-End Presets",
-        navFeatures: "Features",
-        navInstall: "Install",
-        navDownload: "Download",
-        heroBadge: "Works Even on Low-End PCs · GTX 1650 / 1660 Super",
-        heroLead: "Lightweight native Rust launcher for <strong>NVIDIA Larp Edition</strong>. Built from the ground up so even 4–6 GB VRAM budget GPUs without DXR 1.1 run smoothly with clean lighting, zero antivirus false positives, and 1-click low-end presets.",
-        ctaDownload: "Download Setup (.exe)",
-        ctaReleases: "GitHub Releases",
-        bNative: "Native Rust (~4 MB)",
-        bDxr: "Sky-Ambient Fallback",
-        bVram: "VRAM Friendly",
-        bAv: "PyInstaller / Defender Alerts",
-        showTag: "Vice City Energy · Budget Hardware",
-        showTitle: "Next-Gen Vibes, Even on a Modest PC",
-        showDesc: "You don't need an RTX 5090 to launch and test your build. Our patched runtime and launcher presets eliminate DXR 1.0 pitch-black shadows, tame headlight glare, and keep VRAM safely inside 4–6 GB.",
-        showMotto: "Built for <span>GTX 1650 · GTX 1660 Super</span> &amp; Low-End NVIDIA PCs",
-        showSub: "Native Rust + WebView2 · Silent Discord RPC · Automatic GitHub Updates &amp; Version Rollback",
-        showBtn: "Get Latest Build",
-        preTag: "1-Click Optimization",
-        preTitle: "Tailored Presets for Weak &amp; Mid-Range GPUs",
-        preDesc: "Switch profiles in a single click inside the launcher — every preset automatically syncs safe config files and can be reverted cleanly anytime.",
-        p1Tag: "Max FPS",
-        p1Desc: "Designed for maximum fluidity on weak GPUs — strips heavy RT shadows, reflections, volumetrics &amp; glare.",
-        p2Desc: "Safe low-VRAM configuration that stops system RAM spill and keeps frame pacing steady on 4 GB cards.",
-        p3Desc: "Balanced Full HD setup avoiding wasteful 4K swapchains while keeping crisp house &amp; street textures.",
-        p4Tag: "Smart DXGI",
-        p4Desc: "Reads your exact GPU model, VRAM size, and DXR 1.1 capability via native Windows DXGI and picks the best preset.",
-        featTag: "Engineered Cleanly",
-        featTitle: "Everything You Need in a 4 MB Native Binary",
-        featDesc: "No Python bloat, no desktop clutter, and no broken scripts — compiled directly to native Windows x64 Rust.",
-        f1Tag: "Native Rust",
-        f1Title: "Zero Antivirus False Positives",
-        f1Desc: "Rewritten from scratch in Rust + WebView2 (~4 MB). WebView2 cache lives cleanly in %LOCALAPPDATA%, keeping your Desktop spotless.",
-        f2Title: "No More Pitch-Black Shadows",
-        f2Desc: "Built-in LARP_RT_NO_RAYQUERY mode lets GTX 16-series cards use the engine's sky-ambient fallback plus smooth anti-glare tone mapping.",
-        f3Title: "In-App Runtime Downloader",
-        f3Desc: "Download and update the patched NVIDIA Larp Runtime directly inside the launcher without hunting for archives manually.",
-        f4Title: "Silent Rich Presence &amp; Playtime",
-        f4Desc: "Clean native Discord status with zero console windows, automatic close on game exit, and live playtime tracking.",
-        f5Title: "Updates &amp; Version Rollback",
-        f5Desc: "Checks GitHub releases.atom with zero API rate limits. Install the newest build or roll back to any previous version in one click.",
-        f6Title: "Bilingual Interface",
-        f6Desc: "English by default with instant Russian switching, HD launch splash screen, and custom Grand Theft Auto VI window branding.",
-        instTag: "Quick Start",
-        instTitle: "Ready in 3 Simple Steps",
-        s1Title: "Run GTA6Launcher_Setup.exe",
-        s1Desc: "Download the standalone installer from GitHub Releases. It places GTA6Launcher.exe on your Desktop and Start Menu cleanly.",
-        s2Title: "Pick Your Preset or Auto-Detect",
-        s2Desc: "Open Graphics and click Auto-Detect PC, GTX 1660 Super, GTX 1650, or Potato (Max FPS) depending on your hardware.",
-        s3Title: "Verify Paths &amp; Hit PLAY",
-        s3Desc: "Point to your local Larp and legally obtained game directory (or download the patched runtime inside the app) and launch!",
-        legalTitle: "Legal &amp; Anti-Piracy Notice",
-        l1: "This repository and website contain <strong>only</strong> the open-source launcher UI, configuration helper, and Windows installer.",
-        l2: "<strong>We do NOT host, distribute, or link to any game files, copyrighted assets, or pirated builds.</strong>",
-        l3: "Piracy harms developers and violates copyright law. We strictly respect the intellectual property of <strong>Rockstar Games</strong> and <strong>Take-Two Interactive</strong>.",
-        l4: "This project is an unofficial fan-made utility and is not affiliated with or endorsed by Rockstar Games, Take-Two Interactive, or NVIDIA."
+        tag: "Runs even on low-end PCs · GTX 1650 / 1660 Super",
+        lead: "Small Rust launcher (~4 MB) for running Larp on 4–6 GB NVIDIA cards without DXR 1.1. Fixes pitch-black shadows, lowers VRAM usage, and includes 1-click presets.",
+        dl: "Download Setup (.exe)",
+        rel: "Releases",
+        hPresets: "Presets for weak & mid-range GPUs",
+        p1: "Disables heavy RT shadow/reflection shaders and drops shadows, volumetrics and lens flares to minimum.",
+        p2: "1 level down textures, 1600 MB stream budget, DXR 1.0 sky-ambient fix, Reflex Boost.",
+        p3: "Avoids wasteful 4K swapchain, 2600 MB stream budget, default textures and smooth glare roll-off.",
+        p4: "Reads your GPU, VRAM and DXR tier automatically and applies matching settings.",
+        hInside: "What's inside",
+        f1: "<strong>Native Rust + WebView2 (~4 MB)</strong> — no Python/PyInstaller, no Defender false positives, cache stays in %LOCALAPPDATA%.",
+        f2: "<strong>DXR 1.0 fix (LARP_RT_NO_RAYQUERY)</strong> — removes pitch-black shadows on GTX 16-series cards.",
+        f3: "<strong>Runtime download in-app</strong> — installs or updates LarpRuntime_NVIDIA.zip in one click.",
+        f4: "<strong>Silent Discord RPC &amp; playtime</strong> — runs without console windows and closes with the game.",
+        f5: "<strong>Auto-updates &amp; rollback</strong> — checks GitHub releases.atom (no API limits) and lets you switch versions.",
+        f6: "<strong>EN / RU interface</strong> — instant language switch in Settings.",
+        hInstall: "How to use",
+        s1: "Download and run <strong>GTA6Launcher_Setup.exe</strong> from Releases.",
+        s2: "Open <strong>Graphics</strong> and pick your preset (or click <strong>Auto-Detect PC</strong>).",
+        s3: "Set your Larp and game paths (or download the runtime in the launcher) and click <strong>PLAY</strong>.",
+        legal: "<strong>Legal &amp; Anti-Piracy Notice:</strong> This repository contains only the open-source launcher UI, config helper, and installer. We do <strong>not</strong> host, distribute, or link to any game files, copyrighted assets, or pirated builds. Unofficial fan utility, not affiliated with Rockstar Games, Take-Two Interactive, or NVIDIA."
       },
       ru: {
-        navShowcase: "Сборка",
-        navPresets: "Пресеты для слабых ПК",
-        navFeatures: "Возможности",
-        navInstall: "Установка",
-        navDownload: "Скачать",
-        heroBadge: "Работает даже на слабом ПК · GTX 1650 / 1660 Super",
-        heroLead: "Лёгкий нативный лаунчер на Rust для <strong>NVIDIA Larp Edition</strong>. Создан специально, чтобы даже бюджетные видеокарты на 4–6 ГБ VRAM без DXR 1.1 работали плавно, без чёрных теней, без ложных срабатываний антивируса и с пресетами в 1 клик.",
-        ctaDownload: "Скачать установщик (.exe)",
-        ctaReleases: "Релизы на GitHub",
-        bNative: "Нативный Rust (~4 МБ)",
-        bDxr: "Sky-Ambient фоллбек",
-        bVram: "Оптимизация под 4–6 ГБ",
-        bAv: "Без ложных срабатываний Defender",
-        showTag: "Атмосфера Vice City · Бюджетное железо",
-        showTitle: "Вайб нового поколения — даже на скромном ПК",
-        showDesc: "Тебе не нужна RTX 5090, чтобы запустить и протестировать сборку. Наш патченный рантайм и пресеты убирают чёрные тени DXR 1.0, гасят пересветы от фар и держат расход VRAM в рамках 4–6 ГБ.",
-        showMotto: "Оптимизировано под <span>GTX 1650 · GTX 1660 Super</span> и слабые ПК с NVIDIA",
-        showSub: "Нативный Rust + WebView2 · Скрытый Discord RPC · Автообновления с GitHub и откат версий",
-        showBtn: "Скачать последнюю сборку",
-        preTag: "Оптимизация в 1 клик",
-        preTitle: "Готовые пресеты под слабые и средние видеокарты",
-        preDesc: "Переключай режимы в один клик прямо в лаунчере — каждый пресет сам синхронизирует конфиги и позволяет откатиться обратно в любой момент.",
-        p1Tag: "Макс. FPS",
-        p1Desc: "Максимум плавности на слабом железе: отключает 10 тяжёлых RT-шейдеров теней и отражений, волюметрику и блики.",
-        p2Desc: "Безопасный профиль под 4 ГБ VRAM: убирает перелив в оперативную память и выравнивает время кадра.",
-        p3Desc: "Сбалансированный Full HD профиль без лишнего 4K-буфера — чёткие текстуры и стабильная память на 6 ГБ карте.",
-        p4Tag: "Умный DXGI",
-        p4Desc: "Сам определяет модель видеокарты, объём VRAM и поддержку DXR 1.1 через Windows DXGI и подбирает оптимальный пресет.",
-        featTag: "Собрано чисто",
-        featTitle: "Всё нужное — в одном файле на 4 МБ",
-        featDesc: "Никакого тяжёлого Python/PyInstaller и мусора на рабочем столе — нативный бинарник Windows x64 на Rust.",
-        f1Tag: "Нативный Rust",
-        f1Title: "Ноль ложных срабатываний антивируса",
-        f1Desc: "Переписан с нуля на Rust + WebView2 (~4 МБ). Кэш WebView2 хранится в %LOCALAPPDATA%, рабочий стол остаётся чистым.",
-        f2Title: "Без чёрных теней на DXR 1.0",
-        f2Desc: "Встроенный режим LARP_RT_NO_RAYQUERY переводит карты GTX 16-й серии на sky-ambient фоллбек и плавно гасит блики фар.",
-        f3Title: "Загрузка рантайма внутри лаунчера",
-        f3Desc: "Скачивай и обновляй патченный NVIDIA Larp Runtime в 1 клик прямо из интерфейса, без ручного поиска архивов.",
-        f4Title: "Скрытый Discord RPC и таймер",
-        f4Desc: "Чистый статус в Discord без консольных окон, автоматическое закрытие после выхода из игры и учёт времени в игре.",
-        f5Title: "Автообновления и откат версий",
-        f5Desc: "Проверяет GitHub releases.atom без лимитов API. Можно обновиться или откатиться на любую прошлую версию в 1 клик.",
-        f6Title: "Двуязычный интерфейс",
-        f6Desc: "Английский по умолчанию и мгновенный переход на русский, HD-заставка при запуске и фирменный заголовок окна.",
-        instTag: "Быстрый старт",
-        instTitle: "Готово к запуску за 3 шага",
-        s1Title: "Запусти GTA6Launcher_Setup.exe",
-        s1Desc: "Скачай установщик из GitHub Releases — он аккуратно поставит GTA6Launcher.exe на Рабочий стол и в меню Пуск.",
-        s2Title: "Выбери пресет или Автоопределение",
-        s2Desc: "Открой «Графика» и нажми Автоопределение ПК, GTX 1660 Super, GTX 1650 или Potato (Макс. FPS) под своё железо.",
-        s3Title: "Укажи папки и жми ИГРАТЬ",
-        s3Desc: "Укажи путь к Larp и легально полученным файлам игры (или скачай рантайм прямо в лаунчере) и запускай!",
-        legalTitle: "Правовая информация и политика против пиратства",
-        l1: "Репозиторий и сайт содержат <strong>только</strong> open-source интерфейс лаунчера, помощник конфигурации и установщик Windows.",
-        l2: "<strong>Мы НЕ храним, НЕ распространяем и НЕ публикуем ссылки на файлы игры, защищённые ассеты или пиратские сборки.</strong>",
-        l3: "Пиратство вредит разработчикам и нарушает авторские права. Мы уважаем интеллектуальную собственность <strong>Rockstar Games</strong> и <strong>Take-Two Interactive</strong>.",
-        l4: "Проект является неофициальной фанатской утилитой и не связан с Rockstar Games, Take-Two Interactive или NVIDIA."
+        tag: "Работает даже на слабом ПК · GTX 1650 / 1660 Super",
+        lead: "Лёгкий лаунчер на Rust (~4 МБ) для запуска Larp на видеокартах NVIDIA с 4–6 ГБ VRAM без DXR 1.1. Убирает чёрные тени, экономит видеопамять и включает готовые пресеты в 1 клик.",
+        dl: "Скачать установщик (.exe)",
+        rel: "Релизы",
+        hPresets: "Пресеты для слабых и средних ПК",
+        p1: "Отключает тяжёлые RT-шейдеры теней и отражений, скручивает тени, волюметрику и блики линз в минимум.",
+        p2: "Текстуры 1 level down, бюджет 1600 МБ, фикс чёрных теней DXR 1.0 и Reflex Boost.",
+        p3: "Фиксирует 1080p вместо лишнего 4K-буфера, бюджет 2600 МБ, обычные текстуры и гашение бликов.",
+        p4: "Сам определяет видеокарту, объём VRAM и поддержку DXR через DXGI и подбирает настройки.",
+        hInside: "Что внутри",
+        f1: "<strong>Нативный Rust + WebView2 (~4 МБ)</strong> — без Python/PyInstaller и ругани Defender, кэш хранится в %LOCALAPPDATA%.",
+        f2: "<strong>Фикс DXR 1.0 (LARP_RT_NO_RAYQUERY)</strong> — убирает чёрные тени на картах GTX 16-й серии.",
+        f3: "<strong>Скачивание рантайма в лаунчере</strong> — установка и обновление LarpRuntime_NVIDIA.zip в один клик.",
+        f4: "<strong>Тихий Discord RPC и таймер</strong> — работает без консоли и сам закрывается после выхода.",
+        f5: "<strong>Автообновления и откат</strong> — проверка через GitHub releases.atom без лимитов API + выбор любой версии.",
+        f6: "<strong>EN / RU интерфейс</strong> — переключение языка в настройках.",
+        hInstall: "Как запустить",
+        s1: "Скачай и запусти <strong>GTA6Launcher_Setup.exe</strong> из раздела Releases.",
+        s2: "Открой вкладку <strong>Графика</strong> и выбери пресет (или нажми <strong>Автоопределение ПК</strong>).",
+        s3: "Укажи папки Larp и игры (или скачай рантайм в лаунчере) и жми <strong>ИГРАТЬ</strong>.",
+        legal: "<strong>Правовая информация:</strong> Репозиторий содержит только open-source интерфейс лаунчера, помощник настроек и установщик. Мы <strong>не</strong> храним и не распространяем файлы игры или пиратские сборки. Неофициальная утилита, не связана с Rockstar Games, Take-Two Interactive или NVIDIA."
       }
     };
-
-    let currentLang = "en";
-    function applyLang(lang) {
-      currentLang = lang;
-      document.documentElement.lang = lang;
-      const dict = I18N[lang];
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (dict[key]) el.innerHTML = dict[key];
+    let lang = "en";
+    function setLang(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (T[l][k]) el.innerHTML = T[l][k];
       });
-      document.getElementById("langToggle").textContent = lang === "en" ? "RU" : "EN";
+      document.getElementById("langBtn").textContent = l === "en" ? "RU" : "EN";
     }
-    function toggleLang() {
-      applyLang(currentLang === "en" ? "ru" : "en");
-    }
-    applyLang("en");
+    function toggleLang() { setLang(lang === "en" ? "ru" : "en"); }
+    setLang("en");
   </script>
 </body>
 </html>
