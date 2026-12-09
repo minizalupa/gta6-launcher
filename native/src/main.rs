@@ -307,11 +307,15 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                             }
                         }
 
+                        let empty_sr = bin_dir.join("shader-replace");
+                        let _ = fs::create_dir_all(&empty_sr);
+
                         cmd.env("LARP_CACHE_DIR", &cache_dir);
                         cmd.env("LARP_DATA_DIR", &data_dir);
                         cmd.env("LARP_FRAME_RATE", &cfg.frame_rate);
                         cmd.env("LARP_DLSS_PATH", bin_dir.join("dlss"));
                         cmd.env("LARP_FSR_PATH", bin_dir.join("fsr"));
+                        cmd.env("LARP_SHADER_REPLACE", &empty_sr);
                         cmd.env("LARP_DS_TRIGGERS", "1");
                         cmd.env("LARP_PROMPTS", "auto");
                         cmd.env("LARP_TRAINER", "1");
@@ -324,16 +328,76 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                             let _ = fs::write(&icon_file, ICON_ICO);
                         }
                         cmd.env("LARP_WINDOW_ICON", &icon_file);
+
+                        // LARP-no-rtx-v1.2 (bandaid) soft-RT & low-VRAM/CPU optimizations
                         if cfg.rt_no_rayquery {
-                            cmd.env("LARP_RT_NO_RAYQUERY", "1");
+                            cmd.env("LARP_SOFT_RT", "1");
+                            cmd.env("LARP_LOW_VRAM", "1");
+                            cmd.env("LARP_KEPT_MIPS_MB", "128");
                         }
-                        if cfg.potato_mode {
-                            cmd.env("LARP_LEAVE_OUT", config::POTATO_LEAVE_OUT_HASHES);
+                        cmd.env("LARP_MESH_EDGE_FLAGS", "1");
+                        cmd.env("LARP_MESH_WARM", "0");
+                        cmd.env("LARP_AUTO_PRESET", "0");
+                        cmd.env("LARP_MENU_LANG", if cfg.language == "ru" { "ru" } else { "en" });
+                        cmd.env("LARP_PRELOAD_THREADS", "8");
+
+                        for &(k, v) in &[
+                            ("LARP_DEFER", "1"),
+                            ("LARP_DEFER_WORKERS", "8"),
+                            ("LARP_INSN_RECORD", "1"),
+                            ("LARP_D3D12_BACKGROUND", "0"),
+                            ("LARP_PATCH_CLZERO", "1"),
+                            ("LARP_FEED_COPY", "unlocked"),
+                            ("LARP_HEAP_LOOKS", "lean"),
+                            ("LARP_HEAP_AHEAD", "1"),
+                            ("LARP_FEED_SEND", "prepared"),
+                            ("LARP_TRIM", "1"),
+                            ("LARP_QOS", "high"),
+                            ("LARP_REPLAY", "lean"),
+                            ("LARP_EXEC_BATCH", "1"),
+                            ("LARP_OPUS", "lib"),
+                            ("LARP_INFLATE", "libdeflate"),
+                            ("LARP_PIECES", "fast"),
+                            ("LARP_PIECES_TAKE", "apart"),
+                            ("LARP_TEX_AHEAD", "1"),
+                            ("LARP_OVERLAY_THREAD", "1"),
+                            ("LARP_CHAIN_PRIO", "title"),
+                            ("LARP_LOCK_BOOST", "1"),
+                            ("LARP_CORES", "smt"),
+                            ("LARP_XLATE_PLACE", "slow-first"),
+                            ("LARP_NO_BOOST", "1"),
+                            ("LARP_ARENA_KEEP", "256"),
+                            ("LARP_HOST_DEDUPE", "1"),
+                            ("LARP_EXEC_HELP", "1"),
+                            ("LARP_COPY_FAST", "1"),
+                            ("LARP_VIEW_LEAKS", "1"),
+                            ("LARP_VIEW_FINISH_GUARD", "1"),
+                            ("LARP_AUDIO_MIX_UNLOCK", "1"),
+                            ("LARP_APU_AHEAD", "1"),
+                            ("LARP_DSP_AHEAD", "1"),
+                            ("LARP_MADE_YIELD", "1"),
+                            ("LARP_CARD_MARKS", "lists"),
+                            ("LARP_PIPE_SKIP", "wide"),
+                            ("LARP_COMPILE_ASYNC", "1"),
+                            ("LARP_INPLACE", "1"),
+                            ("LARP_MOUSE_THREAD", "1"),
+                            ("LARP_MENU", "imgui"),
+                            ("LARP_COPY_SLABS", "1"),
+                            ("LARP_ONE_MAKER", "1"),
+                            ("LARP_BUFFER_AHEAD", "1"),
+                            ("LARP_PLANE_COMPOSITE", "1"),
+                            ("LARP_HEAP_COPY_COMPACT", "1"),
+                            ("LARP_CONTROLS", "mnk"),
+                        ] {
+                            cmd.env(k, v);
                         }
 
                         cmd.arg("run").arg(&game_exe).arg("--execute");
                         if cfg.console_profile == "series-s" {
                             cmd.arg("--console").arg("series-s");
+                        }
+                        if cfg.rt_no_rayquery || cfg.potato_mode {
+                            cmd.arg("--card-budget").arg("2600");
                         }
                         let budget = cfg.stream_budget.trim();
                         if !budget.is_empty() && !budget.eq_ignore_ascii_case("default") {
