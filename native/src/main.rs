@@ -194,6 +194,15 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                 state.state_json()
             }
 
+            "apply_rtx3050_4gb_preset" => {
+                let mut cfg = state.cfg.lock().unwrap().clone();
+                cfg.apply_rtx3050_4gb_preset();
+                save_config(&cfg);
+                sync_larp_files(&cfg);
+                *state.cfg.lock().unwrap() = cfg;
+                state.state_json()
+            }
+
             "apply_gtx1660s_preset" => {
                 let mut cfg = state.cfg.lock().unwrap().clone();
                 cfg.apply_gtx1660s_preset();
@@ -329,16 +338,34 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         }
                         cmd.env("LARP_WINDOW_ICON", &icon_file);
 
+                        let lang_val = if cfg.language == "ru" { "ru" } else { "en" };
+                        cmd.env("LARP_LANGUAGE", lang_val);
+                        cmd.env("LARP_MENU_LANG", lang_val);
+
+                        // Sync all F10 [picture] settings via env so both game & F10 menu apply them
+                        let set_if_custom = |c: &mut Command, key: &str, val: &str| {
+                            let t = val.trim();
+                            if !t.is_empty() && !t.eq_ignore_ascii_case("default") {
+                                c.env(key, t);
+                            }
+                        };
+                        set_if_custom(&mut cmd, "LARP_RESOLUTION", &cfg.resolution);
+                        set_if_custom(&mut cmd, "LARP_TEXTURE_DETAIL", &cfg.texture_detail);
+                        set_if_custom(&mut cmd, "LARP_UPSCALER", &cfg.upscaler);
+                        set_if_custom(&mut cmd, "LARP_UPSCALER_SCALE", &cfg.upscaler_mode);
+                        set_if_custom(&mut cmd, "LARP_FRAME_GENERATION", &cfg.frame_generation);
+                        set_if_custom(&mut cmd, "LARP_FRAME_GENERATOR", &cfg.frame_generator);
+                        set_if_custom(&mut cmd, "LARP_REFLEX", &cfg.reflex);
+
                         // LARP-no-rtx-v1.2 (bandaid) soft-RT & low-VRAM/CPU optimizations
-                        if cfg.rt_no_rayquery {
-                            cmd.env("LARP_SOFT_RT", "1");
-                            cmd.env("LARP_LOW_VRAM", "1");
+                        cmd.env("LARP_SOFT_RT", if cfg.rt_no_rayquery { "1" } else { "0" });
+                        cmd.env("LARP_LOW_VRAM", if cfg.low_vram { "1" } else { "0" });
+                        if cfg.low_vram {
                             cmd.env("LARP_KEPT_MIPS_MB", "128");
                         }
                         cmd.env("LARP_MESH_EDGE_FLAGS", "1");
                         cmd.env("LARP_MESH_WARM", "0");
                         cmd.env("LARP_AUTO_PRESET", "0");
-                        cmd.env("LARP_MENU_LANG", if cfg.language == "ru" { "ru" } else { "en" });
                         cmd.env("LARP_PRELOAD_THREADS", "8");
 
                         for &(k, v) in &[
@@ -396,11 +423,14 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         if cfg.console_profile == "series-s" {
                             cmd.arg("--console").arg("series-s");
                         }
-                        if cfg.rt_no_rayquery || cfg.potato_mode {
-                            cmd.arg("--card-budget").arg("2600");
+                        let card_b = cfg.card_budget.trim();
+                        if !card_b.is_empty() && !card_b.eq_ignore_ascii_case("default") {
+                            cmd.env("LARP_CARD_BUDGET", card_b);
+                            cmd.arg("--card-budget").arg(card_b);
                         }
                         let budget = cfg.stream_budget.trim();
                         if !budget.is_empty() && !budget.eq_ignore_ascii_case("default") {
+                            cmd.env("LARP_STREAM_BUDGET", budget);
                             cmd.arg("--stream-budget").arg(budget);
                         }
                         cmd.arg("--");

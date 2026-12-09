@@ -830,6 +830,7 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn-sec" style="border-color: var(--cyan);" onclick="applyAutoDetect()" data-i18n="btnAutoDetect">Auto-Detect PC</button>
               <button class="btn-sec" style="border-color: #f59e0b; color: #fde68a;" onclick="applyPresetPotato()" data-i18n="btnPresetPotato">Potato (Max FPS)</button>
+              <button class="btn-sec" style="border-color: #22c55e; color: #bbf7d0;" onclick="applyPreset3050()" data-i18n="btnPreset3050">RTX 3050 (4 GB)</button>
               <button class="btn-sec" onclick="applyPreset1650()" data-i18n="btnPreset1650">GTX 1650 (4 GB)</button>
               <button class="btn-sec" onclick="applyPreset()" data-i18n="btnPreset">GTX 1660 Super (6 GB)</button>
               <button class="btn-sec" style="border-color: var(--pink);" onclick="saveAll()" data-i18n="btnSave">Save</button>
@@ -870,7 +871,55 @@
 
               <div class="field">
                 <label data-i18n="lblBudget">VRAM Stream Budget (MB)</label>
-                <input type="number" id="cfgStreamBudget" min="1000" max="6000" step="100" value="2600" />
+                <input type="number" id="cfgStreamBudget" min="1000" max="6000" step="100" value="2000" />
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblCardBudget">GPU Card Budget (MB, F10)</label>
+                <input type="text" id="cfgCardBudget" value="2600" placeholder="2400 / 2600 / default" />
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblUpscaler">Upscaler (F10)</label>
+                <select id="cfgUpscaler">
+                  <option value="fsr">AMD FSR 3.1</option>
+                  <option value="dlss">NVIDIA DLSS (RTX)</option>
+                  <option value="off">Off</option>
+                  <option value="default">Default</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblUpscalerMode">Upscaler Mode (F10)</label>
+                <select id="cfgUpscalerMode">
+                  <option value="ultra performance">Ultra Performance</option>
+                  <option value="performance">Performance</option>
+                  <option value="balanced">Balanced</option>
+                  <option value="quality">Quality</option>
+                  <option value="ultra quality">Ultra Quality</option>
+                  <option value="native">Native</option>
+                  <option value="default">Default</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblFrameGen">Frame Generation (F10)</label>
+                <select id="cfgFrameGen">
+                  <option value="2x">2x</option>
+                  <option value="3x">3x</option>
+                  <option value="off">Off</option>
+                  <option value="default">Default</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label data-i18n="lblFrameGenBackend">Frame Generator (F10)</label>
+                <select id="cfgFrameGenBackend">
+                  <option value="mvfg">MVFG (Any GPU)</option>
+                  <option value="fsr">FSR FG</option>
+                  <option value="dlss">DLSS FG (RTX 40+)</option>
+                  <option value="default">Default</option>
+                </select>
               </div>
 
               <div class="field">
@@ -891,6 +940,17 @@
                   <option value="default">Default</option>
                 </select>
               </div>
+            </div>
+
+            <div class="toggle-row" style="margin-top: 14px;">
+              <div>
+                <div style="font-size:14px; font-weight:700;" data-i18n="lowVramTitle">Low-VRAM Mode (4–6 GB GPUs, F10)</div>
+                <div style="font-size:12px; color:var(--muted);" data-i18n="lowVramDesc">Enables LARP_LOW_VRAM=1 and caps mip cache to 128 MB to prevent VRAM overflow</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="cfgLowVram" />
+                <span class="slider"></span>
+              </label>
             </div>
           </div>
 
@@ -1066,14 +1126,22 @@ Click "Check for Updates" to check for a newer version.</div>
       gfxTitle: "Graphics Settings",
       btnAutoDetect: "Auto-Detect PC",
       btnPresetPotato: "Potato (Max FPS)",
+      btnPreset3050: "RTX 3050 (4 GB)",
       btnPreset: "GTX 1660 Super (6 GB)",
       btnPreset1650: "GTX 1650 (4 GB)",
       btnSave: "Save",
-      gfxPanelDisplay: "Display & Memory (safe [picture] section)",
+      gfxPanelDisplay: "Display & Memory (synced with F10 menu)",
       lblResolution: "Screen Resolution",
       lblTexture: "Texture Detail",
-      lblFps: "Frame Rate Cap (options.ini)",
+      lblFps: "Frame Rate Cap (options.ini / F10)",
       lblBudget: "VRAM Stream Budget (MB)",
+      lblCardBudget: "GPU Card Budget (MB, F10)",
+      lblUpscaler: "Upscaler (F10)",
+      lblUpscalerMode: "Upscaler Mode (F10)",
+      lblFrameGen: "Frame Generation (F10)",
+      lblFrameGenBackend: "Frame Generator (F10)",
+      lowVramTitle: "Low-VRAM Mode (4–6 GB GPUs, F10)",
+      lowVramDesc: "Enables LARP_LOW_VRAM=1 and caps mip cache to 128 MB to prevent VRAM overflow",
       lblBlur: "Motion Blur",
       gfxPanelRt: "Lighting Patch for GTX 1660 Super (DXR 1.0)",
       rtTitle: "Disable RayQuery (LARP_RT_NO_RAYQUERY)",
@@ -1120,6 +1188,7 @@ Click "Check for Updates" to check for a newer version.</div>
       textures: "Textures",
       toastSaved: "Settings saved & synced with Larp",
       toastPreset: "GTX 1660 Super (6 GB) preset applied",
+      toastPreset3050: "RTX 3050 (4 GB) preset applied (DLSS + MVFG 2x + Low-VRAM)",
       toastPreset1650: "GTX 1650 (4 GB) preset applied",
       toastPresetPotato: "Potato (Max FPS / No Shadows & Glare) preset applied",
       toastAutoDetect: (g) => `Auto-configured for ${g}`,
@@ -1169,14 +1238,22 @@ Click "Check for Updates" to check for a newer version.</div>
       gfxTitle: "Настройки графики",
       btnAutoDetect: "Автоопределение ПК",
       btnPresetPotato: "Potato (Макс. FPS)",
+      btnPreset3050: "RTX 3050 (4 ГБ)",
       btnPreset: "GTX 1660 Super (6 ГБ)",
       btnPreset1650: "GTX 1650 (4 ГБ)",
       btnSave: "Сохранить",
-      gfxPanelDisplay: "Экран и память (безопасная секция [picture])",
+      gfxPanelDisplay: "Экран и память (синхронизируется с меню F10)",
       lblResolution: "Разрешение экрана",
       lblTexture: "Детализация текстур",
-      lblFps: "Лимит FPS (options.ini)",
+      lblFps: "Лимит FPS (options.ini / F10)",
       lblBudget: "Бюджет стриминга VRAM (МБ)",
+      lblCardBudget: "Бюджет видеокарты (МБ, F10)",
+      lblUpscaler: "Апскейлер (F10)",
+      lblUpscalerMode: "Режим апскейлера (F10)",
+      lblFrameGen: "Генерация кадров (F10)",
+      lblFrameGenBackend: "Генератор кадров (F10)",
+      lowVramTitle: "Режим Low-VRAM (4–6 ГБ видеокарты, F10)",
+      lowVramDesc: "Включает LARP_LOW_VRAM=1 и ограничивает кэш мипов до 128 МБ против переполнения VRAM",
       lblBlur: "Размытие в движении (Motion Blur)",
       gfxPanelRt: "Патч освещения для GTX 1660 Super (DXR 1.0)",
       rtTitle: "Отключить RayQuery (LARP_RT_NO_RAYQUERY)",
@@ -1223,6 +1300,7 @@ Click "Check for Updates" to check for a newer version.</div>
       textures: "Текстуры",
       toastSaved: "Настройки сохранены и применены к Larp",
       toastPreset: "Применён пресет для GTX 1660 Super (6 ГБ)",
+      toastPreset3050: "Применён пресет для RTX 3050 (4 ГБ): DLSS + MVFG 2x + Low-VRAM",
       toastPreset1650: "Применён пресет для GTX 1650 (4 ГБ)",
       toastPresetPotato: "Применён Potato-режим (Макс. FPS, минимум теней и бликов)",
       toastAutoDetect: (g) => `Графика настроена под ${g}`,
@@ -1398,7 +1476,13 @@ Click "Check for Updates" to check for a newer version.</div>
     document.getElementById("cfgResolution").value = c.resolution || "1920x1080";
     document.getElementById("cfgTextureDetail").value = c.texture_detail || "1 level down";
     document.getElementById("cfgFrameRate").value = String(c.frame_rate || "30");
-    document.getElementById("cfgStreamBudget").value = String(c.stream_budget || "2600");
+    document.getElementById("cfgStreamBudget").value = String(c.stream_budget || "2000");
+    document.getElementById("cfgCardBudget").value = String(c.card_budget || "2600");
+    document.getElementById("cfgUpscaler").value = c.upscaler || "fsr";
+    document.getElementById("cfgUpscalerMode").value = c.upscaler_mode || "performance";
+    document.getElementById("cfgFrameGen").value = c.frame_generation || "2x";
+    document.getElementById("cfgFrameGenBackend").value = c.frame_generator || "mvfg";
+    document.getElementById("cfgLowVram").checked = !!c.low_vram;
     document.getElementById("cfgReflex").value = c.reflex || "boost";
     document.getElementById("cfgMotionBlur").value = c.motion_blur || "off";
     document.getElementById("cfgRtFallback").checked = !!c.rt_no_rayquery;
@@ -1453,7 +1537,13 @@ Click "Check for Updates" to check for a newer version.</div>
     base.resolution = document.getElementById("cfgResolution").value;
     base.texture_detail = document.getElementById("cfgTextureDetail").value;
     base.frame_rate = document.getElementById("cfgFrameRate").value;
-    base.stream_budget = document.getElementById("cfgStreamBudget").value || "2600";
+    base.stream_budget = document.getElementById("cfgStreamBudget").value || "2000";
+    base.card_budget = document.getElementById("cfgCardBudget").value.trim() || "default";
+    base.upscaler = document.getElementById("cfgUpscaler").value;
+    base.upscaler_mode = document.getElementById("cfgUpscalerMode").value;
+    base.frame_generation = document.getElementById("cfgFrameGen").value;
+    base.frame_generator = document.getElementById("cfgFrameGenBackend").value;
+    base.low_vram = document.getElementById("cfgLowVram").checked;
     base.reflex = document.getElementById("cfgReflex").value;
     base.motion_blur = document.getElementById("cfgMotionBlur").value;
     base.rt_no_rayquery = document.getElementById("cfgRtFallback").checked;
@@ -1499,6 +1589,12 @@ Click "Check for Updates" to check for a newer version.</div>
     renderState(s);
     const gname = (s.gpu && s.gpu.name) ? s.gpu.name : "GPU";
     showToast(t("toastAutoDetect")(gname));
+  }
+
+  async function applyPreset3050() {
+    const s = await pywebview.api.apply_rtx3050_4gb_preset();
+    renderState(s);
+    showToast(t("toastPreset3050"));
   }
 
   async function applyPreset() {

@@ -97,14 +97,20 @@ pub struct LauncherConfig {
     pub skip_intro: bool,
     pub discord_rpc: bool,
     pub rt_no_rayquery: bool,
+    pub low_vram: bool,
     pub potato_mode: bool,
     pub highlight_compress: f64,
     pub shadow_lift: f64,
     pub pipeline_wait_ms: u32,
     pub frame_rate: String,
     pub stream_budget: String,
+    pub card_budget: String,
     pub resolution: String,
     pub texture_detail: String,
+    pub upscaler: String,
+    pub upscaler_mode: String,
+    pub frame_generation: String,
+    pub frame_generator: String,
     pub reflex: String,
     pub motion_blur: String,
     pub github_repo: String,
@@ -121,15 +127,21 @@ impl Default for LauncherConfig {
             console_profile: "series-s".to_string(),
             skip_intro: true,
             discord_rpc: true,
-            rt_no_rayquery: false,
+            rt_no_rayquery: true,
+            low_vram: true,
             potato_mode: false,
             highlight_compress: 0.45,
             shadow_lift: 0.00,
             pipeline_wait_ms: 8,
             frame_rate: "30".to_string(),
-            stream_budget: "2600".to_string(),
-            resolution: "1920x1080".to_string(),
-            texture_detail: "default".to_string(),
+            stream_budget: "2000".to_string(),
+            card_budget: "2600".to_string(),
+            resolution: "1280x720".to_string(),
+            texture_detail: "1 level down".to_string(),
+            upscaler: "fsr".to_string(),
+            upscaler_mode: "performance".to_string(),
+            frame_generation: "2x".to_string(),
+            frame_generator: "mvfg".to_string(),
             reflex: "boost".to_string(),
             motion_blur: "off".to_string(),
             github_repo: DEFAULT_GITHUB_REPO.to_string(),
@@ -140,18 +152,46 @@ impl Default for LauncherConfig {
 }
 
 impl LauncherConfig {
-    pub fn apply_gtx1660s_preset(&mut self) {
+    pub fn apply_rtx3050_4gb_preset(&mut self) {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
         self.rt_no_rayquery = false;
+        self.low_vram = true;
+        self.potato_mode = false;
+        self.highlight_compress = 0.0;
+        self.shadow_lift = 0.0;
+        self.pipeline_wait_ms = 8;
+        self.frame_rate = "30".to_string();
+        self.stream_budget = "1600".to_string();
+        self.card_budget = "2400".to_string();
+        self.resolution = "1280x720".to_string();
+        self.texture_detail = "1 level down".to_string();
+        self.upscaler = "dlss".to_string();
+        self.upscaler_mode = "performance".to_string();
+        self.frame_generation = "2x".to_string();
+        self.frame_generator = "mvfg".to_string();
+        self.reflex = "boost".to_string();
+        self.motion_blur = "off".to_string();
+    }
+
+    pub fn apply_gtx1660s_preset(&mut self) {
+        self.console_profile = "series-s".to_string();
+        self.skip_intro = true;
+        self.rt_no_rayquery = true;
+        self.low_vram = true;
         self.potato_mode = false;
         self.highlight_compress = 0.45;
         self.shadow_lift = 0.00;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
-        self.stream_budget = "2600".to_string();
-        self.resolution = "1920x1080".to_string();
-        self.texture_detail = "default".to_string();
+        self.stream_budget = "2000".to_string();
+        self.card_budget = "2600".to_string();
+        self.resolution = "1280x720".to_string();
+        self.texture_detail = "1 level down".to_string();
+        self.upscaler = "fsr".to_string();
+        self.upscaler_mode = "performance".to_string();
+        self.frame_generation = "2x".to_string();
+        self.frame_generator = "mvfg".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
     }
@@ -159,15 +199,21 @@ impl LauncherConfig {
     pub fn apply_gtx1650_preset(&mut self) {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
-        self.rt_no_rayquery = false;
+        self.rt_no_rayquery = true;
+        self.low_vram = true;
         self.potato_mode = false;
         self.highlight_compress = 0.45;
         self.shadow_lift = 0.00;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
-        self.stream_budget = "2000".to_string();
+        self.stream_budget = "1600".to_string();
+        self.card_budget = "2200".to_string();
         self.resolution = "1280x720".to_string();
-        self.texture_detail = "1 level down".to_string();
+        self.texture_detail = "2 levels down".to_string();
+        self.upscaler = "fsr".to_string();
+        self.upscaler_mode = "ultra performance".to_string();
+        self.frame_generation = "2x".to_string();
+        self.frame_generator = "mvfg".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
     }
@@ -175,59 +221,87 @@ impl LauncherConfig {
     pub fn apply_potato_preset(&mut self) {
         self.console_profile = "series-s".to_string();
         self.skip_intro = true;
-        self.rt_no_rayquery = false;
+        self.rt_no_rayquery = true;
+        self.low_vram = true;
         self.potato_mode = true;
         self.highlight_compress = 0.85;
         self.shadow_lift = 0.00;
         self.pipeline_wait_ms = 8;
         self.frame_rate = "30".to_string();
-        self.stream_budget = "2000".to_string();
+        self.stream_budget = "1600".to_string();
+        self.card_budget = "2200".to_string();
         self.resolution = "1280x720".to_string();
-        self.texture_detail = "1 level down".to_string();
+        self.texture_detail = "2 levels down".to_string();
+        self.upscaler = "fsr".to_string();
+        self.upscaler_mode = "ultra performance".to_string();
+        self.frame_generation = "2x".to_string();
+        self.frame_generator = "mvfg".to_string();
         self.reflex = "boost".to_string();
         self.motion_blur = "off".to_string();
     }
 
     pub fn apply_auto_detect(&mut self, gpu: &GpuInfo) {
+        if gpu.supports_dxr11 && gpu.vram_mb <= 4600 {
+            // RTX 3050 4 GB / RTX 2050 4 GB
+            self.apply_rtx3050_4gb_preset();
+            self.upscaler = if gpu.is_nvidia { "dlss" } else { "fsr" }.to_string();
+            self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
+            return;
+        }
+        if !gpu.supports_dxr11 && gpu.vram_mb <= 4600 {
+            self.apply_gtx1650_preset();
+            self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
+            return;
+        }
+        if !gpu.supports_dxr11 && gpu.vram_mb <= 6600 {
+            self.apply_gtx1660s_preset();
+            self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
+            return;
+        }
+
         self.skip_intro = true;
         self.potato_mode = false;
         self.pipeline_wait_ms = 8;
         self.motion_blur = "off".to_string();
         self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
+        self.rt_no_rayquery = !gpu.supports_dxr11;
+        self.highlight_compress = if gpu.supports_dxr11 { 0.0 } else { 0.45 };
+        self.shadow_lift = 0.00;
+        self.upscaler = if gpu.is_nvidia && gpu.supports_dxr11 { "dlss" } else { "fsr" }.to_string();
 
-        if gpu.supports_dxr11 {
-            self.rt_no_rayquery = false;
-            self.highlight_compress = 0.0;
-            self.shadow_lift = 0.0;
-        } else {
-            self.rt_no_rayquery = false;
-            self.highlight_compress = 0.45;
-            self.shadow_lift = 0.00;
-        }
-
-        if gpu.vram_mb <= 4600 {
+        if gpu.vram_mb <= 6600 {
+            // RTX 2060 / RTX 3050 6 GB
             self.console_profile = "series-s".to_string();
-            self.resolution = "1280x720".to_string();
+            self.low_vram = true;
+            self.resolution = "1664x936".to_string();
             self.texture_detail = "1 level down".to_string();
-            self.stream_budget = "2000".to_string();
-            self.frame_rate = "30".to_string();
-        } else if gpu.vram_mb <= 6600 {
-            self.console_profile = "series-s".to_string();
-            self.resolution = "1920x1080".to_string();
-            self.texture_detail = "default".to_string();
-            self.stream_budget = "2600".to_string();
+            self.upscaler_mode = "balanced".to_string();
+            self.frame_generation = "2x".to_string();
+            self.frame_generator = "mvfg".to_string();
+            self.stream_budget = "2400".to_string();
+            self.card_budget = "3400".to_string();
             self.frame_rate = "30".to_string();
         } else if gpu.vram_mb <= 10500 {
             self.console_profile = "series-s".to_string();
+            self.low_vram = false;
             self.resolution = "1920x1080".to_string();
             self.texture_detail = "default".to_string();
+            self.upscaler_mode = "quality".to_string();
+            self.frame_generation = "2x".to_string();
+            self.frame_generator = "mvfg".to_string();
             self.stream_budget = "3400".to_string();
+            self.card_budget = "default".to_string();
             self.frame_rate = "60".to_string();
         } else {
             self.console_profile = "series-x".to_string();
+            self.low_vram = false;
             self.resolution = "default".to_string();
             self.texture_detail = "full".to_string();
+            self.upscaler_mode = "quality".to_string();
+            self.frame_generation = "off".to_string();
+            self.frame_generator = "default".to_string();
             self.stream_budget = "5000".to_string();
+            self.card_budget = "default".to_string();
             self.frame_rate = "60".to_string();
         }
     }
@@ -301,18 +375,26 @@ pub fn validate_paths(cfg: &LauncherConfig) -> PathsStatus {
     }
 }
 
-fn replace_ini_key(text: &str, section: &str, key: &str, value: &str) -> String {
+fn upsert_ini_key(text: &str, section: &str, key: &str, value: &str) -> String {
     let mut in_section = section.is_empty();
+    let mut found_section = section.is_empty();
     let mut replaced = false;
     let key_low = key.to_ascii_lowercase();
     let sec_low = section.to_ascii_lowercase();
-    let mut out = String::with_capacity(text.len() + 32);
+    let mut out = String::with_capacity(text.len() + 64);
 
     for line in text.split_inclusive('\n') {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
+            if in_section && !replaced {
+                out.push_str(&format!("{key} = {value}\r\n"));
+                replaced = true;
+            }
             let name = trimmed[1..trimmed.len() - 1].trim().to_ascii_lowercase();
             in_section = name == sec_low;
+            if in_section {
+                found_section = true;
+            }
             out.push_str(line);
             continue;
         }
@@ -335,6 +417,16 @@ fn replace_ini_key(text: &str, section: &str, key: &str, value: &str) -> String 
         }
         out.push_str(line);
     }
+
+    if !replaced {
+        if !out.is_empty() && !out.ends_with('\n') {
+            out.push_str("\r\n");
+        }
+        if !found_section && !section.is_empty() {
+            out.push_str(&format!("[{section}]\r\n"));
+        }
+        out.push_str(&format!("{key} = {value}\r\n"));
+    }
     out
 }
 
@@ -352,58 +444,26 @@ pub fn sync_larp_files(cfg: &LauncherConfig) {
     // 2. options.ini
     let options_path = larp_dir.join("options.ini");
     if let Ok(mut txt) = fs::read_to_string(&options_path) {
-        txt = replace_ini_key(&txt, "", "frame_rate", &cfg.frame_rate);
-        txt = replace_ini_key(&txt, "", "stream_budget", &cfg.stream_budget);
+        txt = upsert_ini_key(&txt, "", "frame_rate", &cfg.frame_rate);
+        txt = upsert_ini_key(&txt, "", "stream_budget", &cfg.stream_budget);
         let _ = fs::write(&options_path, txt);
     }
 
-    // 3. data\7952987A\settings.ini
-    let settings_path = larp_dir.join("data").join("7952987A").join("settings.ini");
-    if let Ok(mut txt) = fs::read_to_string(&settings_path) {
-        txt = replace_ini_key(&txt, "picture", "resolution", &cfg.resolution);
-        txt = replace_ini_key(&txt, "picture", "texture_detail", &cfg.texture_detail);
-        txt = replace_ini_key(&txt, "picture", "reflex", &cfg.reflex);
-        txt = replace_ini_key(&txt, "picture", "motion_blur", &cfg.motion_blur);
-
-        // Potato / Max FPS mode: minimize shadows, volumetrics, lens flares, reflections & tessellation.
-        // Never touches grass_lod, small_cull_threshold, or water_reflection_ssr.
-        // When potato_mode is off, cleanly restores all these keys to `default`.
-        let potato_keys: &[(&str, &str)] = &[
-            ("directional_shadow_quality", "low"),
-            ("local_shadow_quality", "low"),
-            ("directional_screen_space_shadow_quality", "0"),
-            ("world_height_shadow_quality", "0"),
-            ("rt_directional_shadows", "low"),
-            ("rt_local_shadows", "low"),
-            ("rt_lod_light_shadows", "off"),
-            ("rt_dynamic_shadows", "off"),
-            ("shadow_alpha_shadow_quality", "low"),
-            ("shadow_alpha_tinted_shadows", "off"),
-            ("shadow_grass_shadows", "low"),
-            ("shadow_long_shadows", "off"),
-            ("shadow_particle_shadows", "off"),
-            ("shadow_soft_shadows", "low"),
-            ("volumetrics_quality", "low"),
-            ("volumetrics_lighting_quality", "low"),
-            ("volumetrics_raymarch_resolution_unclamped", "off"),
-            ("lens_flares_screen_res_div_exponent", "4"),
-            ("reflection_quality", "low"),
-            ("mirror_quality", "low"),
-            ("ssro_sample_count", "1"),
-            ("tessellation", "low"),
-            ("tree_tessellation_enabled", "off"),
-            ("pom_quality", "low"),
-            ("particle_quality", "low"),
-            ("decal_quality", "low"),
-            ("water_tessellation_quality", "low"),
-            ("water_lighting_quality", "low"),
-            ("water_reflection_res_x", "256"),
-            ("water_reflection_res_y", "128"),
-        ];
-        for &(k, potato_val) in potato_keys {
-            let v = if cfg.potato_mode { potato_val } else { "default" };
-            txt = replace_ini_key(&txt, "untested", k, v);
-        }
-        let _ = fs::write(&settings_path, txt);
-    }
+    // 3. data\7952987A\settings.ini — sync full safe [picture] section so F10 menu matches launcher
+    let settings_dir = larp_dir.join("data").join("7952987A");
+    let _ = fs::create_dir_all(&settings_dir);
+    let settings_path = settings_dir.join("settings.ini");
+    let mut txt = fs::read_to_string(&settings_path).unwrap_or_else(|_| "[picture]\r\n".to_string());
+    let lang_val = if cfg.language == "ru" { "ru" } else { "en" };
+    txt = upsert_ini_key(&txt, "picture", "language", lang_val);
+    txt = upsert_ini_key(&txt, "picture", "resolution", &cfg.resolution);
+    txt = upsert_ini_key(&txt, "picture", "frame_rate", &cfg.frame_rate);
+    txt = upsert_ini_key(&txt, "picture", "upscaler", &cfg.upscaler);
+    txt = upsert_ini_key(&txt, "picture", "upscaler_mode", &cfg.upscaler_mode);
+    txt = upsert_ini_key(&txt, "picture", "frame_generation", &cfg.frame_generation);
+    txt = upsert_ini_key(&txt, "picture", "frame_generator", &cfg.frame_generator);
+    txt = upsert_ini_key(&txt, "picture", "reflex", &cfg.reflex);
+    txt = upsert_ini_key(&txt, "picture", "texture_detail", &cfg.texture_detail);
+    txt = upsert_ini_key(&txt, "picture", "motion_blur", &cfg.motion_blur);
+    let _ = fs::write(&settings_path, txt);
 }
