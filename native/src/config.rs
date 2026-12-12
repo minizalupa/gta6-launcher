@@ -132,7 +132,7 @@ impl Default for LauncherConfig {
             potato_mode: false,
             highlight_compress: 0.45,
             shadow_lift: 0.00,
-            pipeline_wait_ms: 8,
+            pipeline_wait_ms: 12,
             frame_rate: "30".to_string(),
             stream_budget: "2000".to_string(),
             card_budget: "2600".to_string(),
@@ -160,7 +160,7 @@ impl LauncherConfig {
         self.potato_mode = false;
         self.highlight_compress = 0.0;
         self.shadow_lift = 0.0;
-        self.pipeline_wait_ms = 8;
+        self.pipeline_wait_ms = 12;
         self.frame_rate = "30".to_string();
         self.stream_budget = "1600".to_string();
         self.card_budget = "2400".to_string();
@@ -182,7 +182,7 @@ impl LauncherConfig {
         self.potato_mode = false;
         self.highlight_compress = 0.45;
         self.shadow_lift = 0.00;
-        self.pipeline_wait_ms = 8;
+        self.pipeline_wait_ms = 12;
         self.frame_rate = "30".to_string();
         self.stream_budget = "2000".to_string();
         self.card_budget = "2600".to_string();
@@ -204,7 +204,7 @@ impl LauncherConfig {
         self.potato_mode = false;
         self.highlight_compress = 0.45;
         self.shadow_lift = 0.00;
-        self.pipeline_wait_ms = 8;
+        self.pipeline_wait_ms = 12;
         self.frame_rate = "30".to_string();
         self.stream_budget = "1600".to_string();
         self.card_budget = "2200".to_string();
@@ -226,7 +226,7 @@ impl LauncherConfig {
         self.potato_mode = true;
         self.highlight_compress = 0.85;
         self.shadow_lift = 0.00;
-        self.pipeline_wait_ms = 8;
+        self.pipeline_wait_ms = 12;
         self.frame_rate = "30".to_string();
         self.stream_budget = "1600".to_string();
         self.card_budget = "2200".to_string();
@@ -261,7 +261,7 @@ impl LauncherConfig {
 
         self.skip_intro = true;
         self.potato_mode = false;
-        self.pipeline_wait_ms = 8;
+        self.pipeline_wait_ms = 12;
         self.motion_blur = "off".to_string();
         self.reflex = if gpu.is_nvidia { "boost" } else { "default" }.to_string();
         self.rt_no_rayquery = !gpu.supports_dxr11;

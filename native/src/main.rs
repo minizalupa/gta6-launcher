@@ -26,6 +26,95 @@ use wry::http::Response;
 use wry::{WebContext, WebViewBuilder};
 
 const CREATE_NO_WINDOW: u32 = 0x08000000;
+const ABOVE_NORMAL_PRIORITY_CLASS: u32 = 0x0000_8000;
+const PROCESS_SET_INFORMATION: u32 = 0x0200;
+const IMAGE_ICON: u32 = 1;
+const LR_LOADFROMFILE: u32 = 0x0010;
+const LR_DEFAULTSIZE: u32 = 0x0040;
+const WM_SETICON: u32 = 0x0080;
+
+#[link(name = "user32")]
+extern "system" {
+    fn EnumWindows(cb: unsafe extern "system" fn(isize, isize) -> i32, lparam: isize) -> i32;
+    fn GetWindowThreadProcessId(hwnd: isize, pid: *mut u32) -> u32;
+    fn IsWindowVisible(hwnd: isize) -> i32;
+    fn SetWindowTextW(hwnd: isize, text: *const u16) -> i32;
+    fn LoadImageW(hinst: isize, name: *const u16, kind: u32, cx: i32, cy: i32, flags: u32) -> isize;
+    fn SendMessageW(hwnd: isize, msg: u32, wparam: usize, lparam: isize) -> isize;
+}
+
+#[link(name = "kernel32")]
+extern "system" {
+    fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
+    fn SetPriorityClass(handle: isize, class: u32) -> i32;
+    fn CloseHandle(handle: isize) -> i32;
+}
+
+struct BrandCtx {
+    pid: u32,
+    title: Vec<u16>,
+    icon_big: isize,
+    icon_small: isize,
+    applied: bool,
+}
+
+unsafe extern "system" fn brand_enum_cb(hwnd: isize, lparam: isize) -> i32 {
+    let ctx = &mut *(lparam as *mut BrandCtx);
+    let mut wpid: u32 = 0;
+    GetWindowThreadProcessId(hwnd, &mut wpid);
+    if wpid == ctx.pid && IsWindowVisible(hwnd) != 0 {
+        SetWindowTextW(hwnd, ctx.title.as_ptr());
+        if ctx.icon_big != 0 {
+            SendMessageW(hwnd, WM_SETICON, 1, ctx.icon_big);
+        }
+        if ctx.icon_small != 0 {
+            SendMessageW(hwnd, WM_SETICON, 0, ctx.icon_small);
+        }
+        ctx.applied = true;
+    }
+    1
+}
+
+fn spawn_window_branding(pid: u32, icon_path: PathBuf) {
+    thread::spawn(move || {
+        unsafe {
+            let h = OpenProcess(PROCESS_SET_INFORMATION, 0, pid);
+            if h != 0 {
+                SetPriorityClass(h, ABOVE_NORMAL_PRIORITY_CLASS);
+                CloseHandle(h);
+            }
+        }
+        let icon_w: Vec<u16> = icon_path.to_string_lossy().encode_utf16().chain(std::iter::once(0)).collect();
+        let (icon_big, icon_small) = unsafe {
+            (
+                LoadImageW(0, icon_w.as_ptr(), IMAGE_ICON, 0, 0, LR_LOADFROMFILE | LR_DEFAULTSIZE),
+                LoadImageW(0, icon_w.as_ptr(), IMAGE_ICON, 16, 16, LR_LOADFROMFILE),
+            )
+        };
+        let mut ctx = BrandCtx {
+            pid,
+            title: "Grand Theft Auto VI\0".encode_utf16().collect(),
+            icon_big,
+            icon_small,
+            applied: false,
+        };
+        for _ in 0..180 {
+            thread::sleep(Duration::from_millis(500));
+            unsafe {
+                EnumWindows(brand_enum_cb, (&mut ctx as *mut BrandCtx) as isize);
+            }
+            if ctx.applied {
+                for _ in 0..6 {
+                    thread::sleep(Duration::from_secs(2));
+                    unsafe {
+                        EnumWindows(brand_enum_cb, (&mut ctx as *mut BrandCtx) as isize);
+                    }
+                }
+                break;
+            }
+        }
+    });
+}
 
 const INDEX_HTML: &[u8] = include_bytes!("../../ui/index.html");
 const SPLASH_HTML: &[u8] = include_bytes!("../../ui/splash.html");
@@ -316,15 +405,16 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                             }
                         }
 
-                        let empty_sr = bin_dir.join("shader-replace");
-                        let _ = fs::create_dir_all(&empty_sr);
+                        let sr_dir = bin_dir.join("shader-replace");
+                        let _ = fs::create_dir_all(&sr_dir);
 
                         cmd.env("LARP_CACHE_DIR", &cache_dir);
                         cmd.env("LARP_DATA_DIR", &data_dir);
                         cmd.env("LARP_FRAME_RATE", &cfg.frame_rate);
                         cmd.env("LARP_DLSS_PATH", bin_dir.join("dlss"));
                         cmd.env("LARP_FSR_PATH", bin_dir.join("fsr"));
-                        cmd.env("LARP_SHADER_REPLACE", &empty_sr);
+                        cmd.env("LARP_XESS_PATH", bin_dir.join("xess"));
+                        cmd.env("LARP_SHADER_REPLACE", &sr_dir);
                         cmd.env("LARP_DS_TRIGGERS", "1");
                         cmd.env("LARP_PROMPTS", "auto");
                         cmd.env("LARP_TRAINER", "1");
@@ -333,9 +423,7 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         cmd.env("LARP_SHADOW_LIFT", format!("{:.2}", cfg.shadow_lift));
                         cmd.env("LARP_WINDOW_TITLE", "Grand Theft Auto VI");
                         let icon_file = bin_dir.join("icon.ico");
-                        if !icon_file.is_file() {
-                            let _ = fs::write(&icon_file, ICON_ICO);
-                        }
+                        let _ = fs::write(&icon_file, ICON_ICO);
                         cmd.env("LARP_WINDOW_ICON", &icon_file);
 
                         let lang_val = if cfg.language == "ru" { "ru" } else { "en" };
@@ -357,80 +445,32 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
                         set_if_custom(&mut cmd, "LARP_FRAME_GENERATOR", &cfg.frame_generator);
                         set_if_custom(&mut cmd, "LARP_REFLEX", &cfg.reflex);
 
-                        // LARP-no-rtx-v1.2 (bandaid) soft-RT & low-VRAM/CPU optimizations
-                        cmd.env("LARP_SOFT_RT", if cfg.rt_no_rayquery { "1" } else { "0" });
-                        cmd.env("LARP_LOW_VRAM", if cfg.low_vram { "1" } else { "0" });
-                        if cfg.low_vram {
-                            cmd.env("LARP_KEPT_MIPS_MB", "128");
-                        }
-                        cmd.env("LARP_MESH_EDGE_FLAGS", "1");
-                        cmd.env("LARP_MESH_WARM", "0");
-                        cmd.env("LARP_AUTO_PRESET", "0");
-                        cmd.env("LARP_PRELOAD_THREADS", "8");
+                        // AURA / NVIDIA Larp Edition core optimizations (CPU, threads, Soft-RT + interior ambient)
+                        cmd.env("LARP_ALLOW_NO_RT", "1");
+                        cmd.env("LARP_SSE4A_PATCH", "1");
+                        cmd.env("LARP_CLZERO_PATCH", "1");
+                        cmd.env("LARP_CLZERO_PTR_LOOP", "1");
+                        cmd.env("LARP_MWAITX_PATCH", "1");
+                        cmd.env("LARP_WAIT_SPIN_US", "50");
+                        cmd.env("LARP_FRAME_THREAD_PRIORITY", "1");
+                        cmd.env("LARP_AUDIO_DECODE_THREAD", "1");
 
-                        for &(k, v) in &[
-                            ("LARP_DEFER", "1"),
-                            ("LARP_DEFER_WORKERS", "8"),
-                            ("LARP_INSN_RECORD", "1"),
-                            ("LARP_D3D12_BACKGROUND", "0"),
-                            ("LARP_PATCH_CLZERO", "1"),
-                            ("LARP_FEED_COPY", "unlocked"),
-                            ("LARP_HEAP_LOOKS", "lean"),
-                            ("LARP_HEAP_AHEAD", "1"),
-                            ("LARP_FEED_SEND", "prepared"),
-                            ("LARP_TRIM", "1"),
-                            ("LARP_QOS", "high"),
-                            ("LARP_REPLAY", "lean"),
-                            ("LARP_EXEC_BATCH", "1"),
-                            ("LARP_OPUS", "lib"),
-                            ("LARP_INFLATE", "libdeflate"),
-                            ("LARP_PIECES", "fast"),
-                            ("LARP_PIECES_TAKE", "apart"),
-                            ("LARP_TEX_AHEAD", "1"),
-                            ("LARP_OVERLAY_THREAD", "1"),
-                            ("LARP_CHAIN_PRIO", "title"),
-                            ("LARP_LOCK_BOOST", "1"),
-                            ("LARP_CORES", "smt"),
-                            ("LARP_XLATE_PLACE", "slow-first"),
-                            ("LARP_NO_BOOST", "1"),
-                            ("LARP_ARENA_KEEP", "256"),
-                            ("LARP_HOST_DEDUPE", "1"),
-                            ("LARP_EXEC_HELP", "1"),
-                            ("LARP_COPY_FAST", "1"),
-                            ("LARP_VIEW_LEAKS", "1"),
-                            ("LARP_VIEW_FINISH_GUARD", "1"),
-                            ("LARP_AUDIO_MIX_UNLOCK", "1"),
-                            ("LARP_APU_AHEAD", "1"),
-                            ("LARP_DSP_AHEAD", "1"),
-                            ("LARP_MADE_YIELD", "1"),
-                            ("LARP_CARD_MARKS", "lists"),
-                            ("LARP_PIPE_SKIP", "wide"),
-                            ("LARP_COMPILE_ASYNC", "1"),
-                            ("LARP_INPLACE", "1"),
-                            ("LARP_MOUSE_THREAD", "1"),
-                            ("LARP_MENU", "imgui"),
-                            ("LARP_COPY_SLABS", "1"),
-                            ("LARP_ONE_MAKER", "1"),
-                            ("LARP_BUFFER_AHEAD", "1"),
-                            ("LARP_PLANE_COMPOSITE", "1"),
-                            ("LARP_HEAP_COPY_COMPACT", "1"),
-                            ("LARP_CONTROLS", "mnk"),
-                        ] {
-                            cmd.env(k, v);
+                        if cfg.rt_no_rayquery {
+                            cmd.env("LARP_SOFT_RT", "1");
+                            cmd.env("LARP_SOFT_RT_MISS", "1");
+                            cmd.env("LARP_RDNA1_AMBIENT", "0.85");
+                            cmd.env("LARP_RDNA1_AMBIENT_SHADE", "0.85,0.35");
+                            cmd.env("LARP_RDNA1_AMBIENT_REFLECT", "1.0");
+                            cmd.env("LARP_RDNA1_AMBIENT_ALPHA", "0");
+                            cmd.env("LARP_DYN_LOD", "15,19,0.5,0.75");
                         }
 
                         cmd.arg("run").arg(&game_exe).arg("--execute");
                         if cfg.console_profile == "series-s" {
                             cmd.arg("--console").arg("series-s");
                         }
-                        let card_b = cfg.card_budget.trim();
-                        if !card_b.is_empty() && !card_b.eq_ignore_ascii_case("default") {
-                            cmd.env("LARP_CARD_BUDGET", card_b);
-                            cmd.arg("--card-budget").arg(card_b);
-                        }
                         let budget = cfg.stream_budget.trim();
                         if !budget.is_empty() && !budget.eq_ignore_ascii_case("default") {
-                            cmd.env("LARP_STREAM_BUDGET", budget);
                             cmd.arg("--stream-budget").arg(budget);
                         }
                         cmd.arg("--");
@@ -447,6 +487,8 @@ fn handle_ipc(state: Arc<AppState>, proxy: EventLoopProxy<UserEvent>, msg: IpcMe
 
                         match cmd.spawn() {
                             Ok(child) => {
+                                let child_pid = child.id();
+                                spawn_window_branding(child_pid, icon_file.clone());
                                 *state.game_proc.lock().unwrap() = Some(child);
                                 *state.session_start.lock().unwrap() = Some(Instant::now());
                                 if cfg.discord_rpc {

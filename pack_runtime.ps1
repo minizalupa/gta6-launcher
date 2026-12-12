@@ -21,7 +21,7 @@ foreach ($f in $binFiles) {
     if (Test-Path $p) { Copy-Item $p (Join-Path $stage "bin\$f") -Force }
 }
 
-$binDirs = @('D3D12', 'dlss', 'fsr', 'shader-replace')
+$binDirs = @('D3D12', 'dlss', 'fsr', 'xess', 'shader-replace')
 foreach ($d in $binDirs) {
     $p = Join-Path $src "bin\$d"
     if (Test-Path $p) { Copy-Item $p (Join-Path $stage "bin\$d") -Recurse -Force }
